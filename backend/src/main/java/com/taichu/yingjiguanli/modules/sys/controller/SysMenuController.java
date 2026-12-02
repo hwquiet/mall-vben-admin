@@ -68,7 +68,7 @@ public class SysMenuController {
     public ApiResponse<MenuVO> getById(
             @Parameter(description = "菜单ID") @PathVariable Long id) {
         return ApiResponse.success(menuService.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "菜单不存在")));
+                .orElseThrow(() -> new BusinessException(404, "error.menu.not-found")));
     }
 
     /**

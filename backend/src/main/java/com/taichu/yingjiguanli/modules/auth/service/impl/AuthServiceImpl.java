@@ -2,6 +2,7 @@ package com.taichu.yingjiguanli.modules.auth.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.taichu.yingjiguanli.common.BusinessException;
+import com.taichu.yingjiguanli.common.i18n.I18nService;
 import com.taichu.yingjiguanli.modules.auth.dto.LoginDTO;
 import com.taichu.yingjiguanli.modules.auth.service.AuthService;
 import com.taichu.yingjiguanli.modules.auth.vo.LoginVO;
@@ -41,6 +42,7 @@ public class AuthServiceImpl implements AuthService {
     private final SysMenuRepository menuRepository;
     private final SysDeptRepository deptRepository;
     private final PasswordEncoder passwordEncoder;
+    private final I18nService i18nService;
 
     /**
      * 用户登录
@@ -51,18 +53,18 @@ public class AuthServiceImpl implements AuthService {
 
         // 1. 查询用户
         SysUser user = userRepository.findByUsernameAndDelFlag(dto.getUsername(), 0)
-                .orElseThrow(() -> new BusinessException(401, "用户名或密码错误"));
+                .orElseThrow(() -> new BusinessException(401, "error.auth.login-failed"));
 
         // 2. 验证密码
         if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
             log.warn("用户 {} 密码验证失败", dto.getUsername());
-            throw new BusinessException(401, "用户名或密码错误");
+            throw new BusinessException(401, "error.auth.login-failed");
         }
 
         // 3. 检查状态
         if (user.getStatus() != 1) {
             log.warn("用户 {} 已被禁用", dto.getUsername());
-            throw new BusinessException(403, "账号已被禁用");
+            throw new BusinessException(403, "error.auth.account-disabled");
         }
 
         // 4. 执行登录
@@ -100,13 +102,15 @@ public class AuthServiceImpl implements AuthService {
 
         // 查询用户
         SysUser user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(404, "用户不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 查询部门
         String deptName = null;
         if (user.getDeptId() != null) {
             deptName = deptRepository.findById(user.getDeptId())
-                    .map(SysDept::getDeptName)
+                    .map(dept -> i18nService.translate(
+                            I18nService.RESOURCE_DEPT, dept.getId(),
+                            I18nService.FIELD_DEPT_NAME, dept.getDeptName()))
                     .orElse(null);
         }
 
@@ -138,15 +142,19 @@ public class AuthServiceImpl implements AuthService {
         Long userId = StpUtil.getLoginIdAsLong();
         log.debug("获取用户菜单, userId={}", userId);
 
-        // 查询用户菜单 (不含按钮)
-        List<SysMenu> menus = menuRepository.findMenusByUserId(userId);
+        // 查询用户菜单 (自动补全父级菜单，不含按钮)
+        List<SysMenu> menus = findMenusWithParents(userId);
 
-        // 补充缺失的父级菜单 (确保树形结构完整)
-        menus = completeParentMenus(menus);
+        // 批量加载菜单名称翻译
+        Map<Long, String> translations = loadMenuNameTranslations(menus);
 
         // 转换为 VO 并构建树形结构
         List<MenuVO> menuVOList = menus.stream()
-                .map(this::convertToMenuVO)
+                .map(menu -> {
+                    MenuVO vo = convertToMenuVO(menu);
+                    vo.setName(translations.getOrDefault(menu.getId(), menu.getMenuName()));
+                    return vo;
+                })
                 .collect(Collectors.toList());
 
         return buildMenuTree(menuVOList, 0L);
@@ -160,15 +168,20 @@ public class AuthServiceImpl implements AuthService {
         Long userId = StpUtil.getLoginIdAsLong();
         log.debug("获取用户路由, userId={}", userId);
 
-        // 查询用户菜单 (不含按钮)
-        List<SysMenu> menus = menuRepository.findMenusByUserId(userId);
+        // 查询用户菜单 (自动补全父级菜单，不含按钮)
+        List<SysMenu> menus = findMenusWithParents(userId);
 
-        // 补充缺失的父级菜单 (确保树形结构完整)
-        menus = completeParentMenus(menus);
+        // 批量加载菜单名称翻译（路由标题）
+        Map<Long, String> translations = loadMenuNameTranslations(menus);
 
         // 转换为路由数据并构建树形结构
         List<RouteData> routeDataList = menus.stream()
-                .map(this::convertToRouteData)
+                .map(menu -> {
+                    RouteData data = convertToRouteData(menu);
+                    data.getRoute().getMeta().setTitle(
+                            translations.getOrDefault(menu.getId(), menu.getMenuName()));
+                    return data;
+                })
                 .collect(Collectors.toList());
 
         return buildRouteTree(routeDataList, 0L);
@@ -222,6 +235,36 @@ public class AuthServiceImpl implements AuthService {
                 menus.size(), menuMap.size() - menus.size());
 
         return new ArrayList<>(menuMap.values());
+    }
+
+    /**
+     * 查询用户可访问的菜单 (自动补全父级菜单，且不包含按钮)
+     *
+     * <p>先查询包含按钮的菜单再补全父级，确保角色只分配了按钮权限时，
+     * 其所属的菜单/目录仍然可见，避免菜单树断裂导致整个页面权限丢失。</p>
+     *
+     * @param userId 用户ID
+     * @return 菜单列表 (不含按钮)
+     */
+    private List<SysMenu> findMenusWithParents(Long userId) {
+        List<SysMenu> menus = menuRepository.findAllMenusByUserId(userId);
+        menus = completeParentMenus(menus);
+        return menus.stream()
+                .filter(menu -> menu.getMenuType() == null || menu.getMenuType() != SysMenu.MenuType.BUTTON)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 批量加载菜单名称翻译
+     *
+     * @param menus 菜单列表
+     * @return 菜单ID -> 当前语言下的名称
+     */
+    private Map<Long, String> loadMenuNameTranslations(List<SysMenu> menus) {
+        return i18nService.getTranslations(
+                I18nService.RESOURCE_MENU,
+                I18nService.FIELD_MENU_NAME,
+                menus.stream().map(SysMenu::getId).collect(Collectors.toList()));
     }
 
     /**
@@ -430,15 +473,12 @@ public class AuthServiceImpl implements AuthService {
      * @return 首页路径，如果没有可访问的菜单则返回 null
      */
     private String calculateUserHomePath(Long userId) {
-        // 查询用户菜单 (不含按钮)
-        List<SysMenu> menus = menuRepository.findMenusByUserId(userId);
+        // 查询用户菜单 (自动补全父级菜单，不含按钮)
+        List<SysMenu> menus = findMenusWithParents(userId);
 
         if (menus == null || menus.isEmpty()) {
             return null;
         }
-
-        // 补充父级菜单
-        menus = completeParentMenus(menus);
 
         // 按 sort 排序
         menus.sort((a, b) -> {

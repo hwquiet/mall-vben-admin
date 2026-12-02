@@ -15,7 +15,7 @@
     <artifactId>yingjiguanli</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <name>yingjiguanli</name>
-    <description>应急管理系统 - 后端服务</description>
+    <description>管理系统 - 后端服务</description>
 
     <properties>
         <java.version>21</java.version>

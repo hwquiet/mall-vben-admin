@@ -5,6 +5,7 @@ import { preferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
+import { getAccessCodesApi } from '#/api';
 import { accessRoutes, coreRouteNames } from '#/router/routes';
 import { useAuthStore } from '#/store';
 
@@ -94,6 +95,16 @@ function setupAccessGuard(router: Router) {
     // 当前登录用户拥有的角色标识列表
     const userInfo = userStore.userInfo || (await authStore.fetchUserInfo());
     const userRoles = userInfo.roles ?? [];
+
+    // 页面刷新时重新拉取按钮权限码，确保角色权限调整后刷新页面即可生效
+    // （否则只会使用登录时缓存在本地的权限码）
+    try {
+      const accessCodes = await getAccessCodesApi();
+      accessStore.setAccessCodes(accessCodes);
+    } catch (error) {
+      // 获取失败时沿用本地缓存的权限码，401 由请求拦截器统一处理
+      console.error('获取权限码失败:', error);
+    }
 
     // 生成菜单和路由
     const { accessibleMenus, accessibleRoutes } = await generateAccess({

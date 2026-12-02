@@ -151,7 +151,7 @@ public class TestDataScopeServiceImpl implements TestDataScopeService {
     @Override
     public TestDataScopeVO findById(Long id) {
         TestDataScope entity = testDataScopeRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "数据不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.data.not-found"));
 
         // 检查数据权限
         checkDataPermission(entity);
@@ -167,7 +167,7 @@ public class TestDataScopeServiceImpl implements TestDataScopeService {
     public TestDataScopeVO create(TestDataScopeDTO dto) {
         Long userId = StpUtil.getLoginIdAsLong();
         SysUser user = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(404, "用户不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         TestDataScope entity = new TestDataScope();
         entity.setTitle(dto.getTitle());
@@ -196,7 +196,7 @@ public class TestDataScopeServiceImpl implements TestDataScopeService {
     @Transactional
     public TestDataScopeVO update(Long id, TestDataScopeDTO dto) {
         TestDataScope entity = testDataScopeRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "数据不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.data.not-found"));
 
         // 检查数据权限
         checkDataPermission(entity);
@@ -217,7 +217,7 @@ public class TestDataScopeServiceImpl implements TestDataScopeService {
     @Transactional
     public void delete(Long id) {
         TestDataScope entity = testDataScopeRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "数据不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.data.not-found"));
 
         // 检查数据权限
         checkDataPermission(entity);
@@ -244,7 +244,7 @@ public class TestDataScopeServiceImpl implements TestDataScopeService {
             if (entity.getCreateBy() != null && entity.getCreateBy().equals(userId)) {
                 return;
             }
-            throw new BusinessException(403, "没有权限操作此数据");
+            throw new BusinessException(403, "error.permission.denied");
         }
 
         // 检查部门权限
@@ -254,7 +254,7 @@ public class TestDataScopeServiceImpl implements TestDataScopeService {
             }
         }
 
-        throw new BusinessException(403, "没有权限操作此数据");
+        throw new BusinessException(403, "error.permission.denied");
     }
 
     /**

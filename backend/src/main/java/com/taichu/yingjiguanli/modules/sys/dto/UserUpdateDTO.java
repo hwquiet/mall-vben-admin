@@ -18,19 +18,19 @@ public class UserUpdateDTO {
     /**
      * 真实姓名
      */
-    @Size(max = 50, message = "真实姓名长度不能超过50个字符")
+    @Size(max = 50, message = "{validation.real-name.size}")
     private String realName;
 
     /**
      * 手机号
      */
-    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确")
+    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "{validation.phone.pattern}")
     private String phone;
 
     /**
      * 邮箱
      */
-    @Pattern(regexp = "^[\\w-]+(\\.[\\w-]+)*@[\\w-]+(\\.[\\w-]+)+$", message = "邮箱格式不正确")
+    @Pattern(regexp = "^[\\w-]+(\\.[\\w-]+)*@[\\w-]+(\\.[\\w-]+)+$", message = "{validation.email.pattern}")
     private String email;
 
     /**

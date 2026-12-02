@@ -1,5 +1,6 @@
 package com.taichu.yingjiguanli.modules.sys.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -17,7 +18,7 @@ public class RoleUpdateDTO {
     /**
      * 角色名称
      */
-    @Size(max = 50, message = "角色名称长度不能超过50个字符")
+    @Size(max = 50, message = "{validation.role-name.size}")
     private String roleName;
 
     /**
@@ -27,8 +28,9 @@ public class RoleUpdateDTO {
     private Integer dataScope;
 
     /**
-     * 排序
+     * 排序 (前端字段名为 orderNum)
      */
+    @JsonProperty("orderNum")
     private Integer sort;
 
     /**
@@ -39,7 +41,7 @@ public class RoleUpdateDTO {
     /**
      * 备注
      */
-    @Size(max = 255, message = "备注长度不能超过255个字符")
+    @Size(max = 255, message = "{validation.remark.size}")
     private String remark;
 
     /**

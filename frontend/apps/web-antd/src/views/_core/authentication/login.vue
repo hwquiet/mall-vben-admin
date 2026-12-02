@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 /**
  * 登录页面
- * 应急管理系统登录入口
+ * 管理系统登录入口
  *
  * @author CX
  * @since 2026-01-13

@@ -55,7 +55,7 @@ public class SysUserController {
     public ApiResponse<UserVO> getById(
             @Parameter(description = "用户ID") @PathVariable Long id) {
         return ApiResponse.success(userService.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "用户不存在")));
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found")));
     }
 
     /**
@@ -110,7 +110,7 @@ public class SysUserController {
      * @return 操作结果
      */
     @PutMapping("/{id}/reset-password")
-    @SaCheckPermission("sys:user:edit")
+    @SaCheckPermission("sys:user:reset-pwd")
     @Operation(summary = "重置用户密码")
     public ApiResponse<Void> resetPassword(
             @Parameter(description = "用户ID") @PathVariable Long id,

@@ -17,6 +17,6 @@ public class RoleMenuDTO {
     /**
      * 菜单ID列表
      */
-    @NotNull(message = "菜单列表不能为空")
+    @NotNull(message = "{validation.menu-ids.not-null}")
     private List<Long> menuIds;
 }

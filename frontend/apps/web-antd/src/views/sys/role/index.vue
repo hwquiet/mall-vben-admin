@@ -50,6 +50,7 @@ import {
 } from '#/api/sys/role';
 import { getMenuTree, type MenuRecord } from '#/api/sys/menu';
 import { getDeptTree, type DeptRecord } from '#/api/sys/dept';
+import { $t } from '#/locales';
 
 defineOptions({ name: 'RoleManagement' });
 
@@ -57,11 +58,11 @@ defineOptions({ name: 'RoleManagement' });
 
 /** 数据权限类型选项 */
 const dataScopeOptions = [
-  { value: 1, label: '全部数据' },
-  { value: 2, label: '本部门数据' },
-  { value: 3, label: '本部门及下级' },
-  { value: 4, label: '仅本人数据' },
-  { value: 5, label: '自定义' },
+  { value: 1, label: $t('page.sys.role.allData') },
+  { value: 2, label: $t('page.sys.role.deptData') },
+  { value: 3, label: $t('page.sys.role.deptAndChildData') },
+  { value: 4, label: $t('page.sys.role.selfData') },
+  { value: 5, label: $t('page.sys.role.customData') },
 ];
 
 /** 根据数据权限值获取标签颜色 */
@@ -79,13 +80,13 @@ function getDataScopeColor(dataScope: number): string {
 /** 根据数据权限值获取文本 */
 function getDataScopeText(dataScope: number): string {
   const texts: Record<number, string> = {
-    1: '全部数据',
-    2: '本部门数据',
-    3: '本部门及下级',
-    4: '仅本人数据',
-    5: '自定义',
+    1: $t('page.sys.role.allData'),
+    2: $t('page.sys.role.deptData'),
+    3: $t('page.sys.role.deptAndChildData'),
+    4: $t('page.sys.role.selfData'),
+    5: $t('page.sys.role.customData'),
   };
-  return texts[dataScope] || '未知';
+  return texts[dataScope] || $t('page.sys.role.unknown');
 }
 
 // ============ 搜索相关 ============
@@ -126,16 +127,16 @@ const pagination = reactive<TablePaginationConfig>({
   total: 0,
   showSizeChanger: true,
   showQuickJumper: true,
-  showTotal: (total: number) => `共 ${total} 条`,
+  showTotal: (total: number) => $t('page.sys.common.total', { total }),
 });
 
 /** 表格列配置 */
 const columns: TableColumnsType = [
-  { title: '角色名称', dataIndex: 'roleName', width: 150 },
-  { title: '角色编码', dataIndex: 'roleCode', width: 150 },
-  { title: '排序', dataIndex: 'sort', width: 80 },
+  { title: $t('page.sys.role.roleName'), dataIndex: 'roleName', width: 150 },
+  { title: $t('page.sys.role.roleCode'), dataIndex: 'roleCode', width: 150 },
+  { title: $t('page.sys.common.sort'), dataIndex: 'orderNum', width: 80 },
   {
-    title: '数据权限',
+    title: $t('page.sys.role.dataScope'),
     dataIndex: 'dataScope',
     width: 120,
     customRender: ({ record }) => {
@@ -147,21 +148,24 @@ const columns: TableColumnsType = [
     },
   },
   {
-    title: '状态',
+    title: $t('page.sys.common.status'),
     dataIndex: 'status',
     width: 100,
     customRender: ({ record }) => {
       return h(
         Tag,
         { color: record.status === 1 ? 'success' : 'error' },
-        () => (record.status === 1 ? '启用' : '禁用')
+        () =>
+          record.status === 1
+            ? $t('page.sys.common.enabled')
+            : $t('page.sys.common.disabled')
       );
     },
   },
-  { title: '备注', dataIndex: 'remark', ellipsis: true },
-  { title: '创建时间', dataIndex: 'createdAt', width: 180 },
+  { title: $t('page.sys.common.remark'), dataIndex: 'remark', ellipsis: true },
+  { title: $t('page.sys.common.createdAt'), dataIndex: 'createdAt', width: 180 },
   {
-    title: '操作',
+    title: $t('page.sys.common.operation'),
     key: 'action',
     width: 280,
     fixed: 'right',
@@ -197,7 +201,7 @@ function handleTableChange(pag: TablePaginationConfig) {
 async function handleDelete(id: number) {
   try {
     await deleteRole(id);
-    message.success('删除成功');
+    message.success($t('page.sys.common.deleteSuccess'));
     loadData();
   } catch (error) {
     console.error('删除角色失败:', error);
@@ -268,10 +272,10 @@ async function handleFormSubmit() {
     };
     if (formMode.value === 'create') {
       await createRole(data);
-      message.success('角色创建成功');
+      message.success($t('page.sys.role.created'));
     } else {
       await updateRole(editingId.value!, data);
-      message.success('角色更新成功');
+      message.success($t('page.sys.role.updated'));
     }
     formVisible.value = false;
     loadData();
@@ -323,14 +327,83 @@ function transformMenuTree(menus: MenuRecord[]): TreeProps['treeData'] {
 /** 计算菜单树数据 */
 const menuTreeData = computed(() => transformMenuTree(menuTree.value));
 
+/** 在菜单树中查找指定菜单 */
+function findMenuById(
+  nodes: MenuRecord[],
+  id: number,
+): MenuRecord | undefined {
+  for (const node of nodes) {
+    if (node.id === id) {
+      return node;
+    }
+    const found = node.children ? findMenuById(node.children, id) : undefined;
+    if (found) {
+      return found;
+    }
+  }
+  return undefined;
+}
+
+/** 收集菜单自身及所有子孙菜单ID */
+function collectMenuAndChildrenIds(node: MenuRecord): number[] {
+  const ids = [node.id];
+  (node.children ?? []).forEach((child) => {
+    ids.push(...collectMenuAndChildrenIds(child));
+  });
+  return ids;
+}
+
+/**
+ * 补全已选菜单的上级菜单ID
+ *
+ * 后端保存角色菜单时也会自动补全上级菜单，前端保持一致，
+ * 确保权限树展示的内容与最终保存的结果一致。
+ */
+function completeMenuIdsWithAncestors(
+  ids: number[],
+  tree: MenuRecord[],
+): number[] {
+  const selected = new Set(ids);
+  const parentMap = new Map<number, number>();
+
+  /** 建立菜单ID到父菜单ID的索引 */
+  function collectParent(nodes: MenuRecord[]) {
+    nodes.forEach((node) => {
+      parentMap.set(node.id, node.parentId);
+      if (node.children?.length) {
+        collectParent(node.children);
+      }
+    });
+  }
+  collectParent(tree);
+
+  // 逐级向上补全父菜单，直到顶级 (parentId = 0)
+  [...selected].forEach((id) => {
+    let parentId = parentMap.get(id);
+    while (parentId && parentId !== 0 && !selected.has(parentId)) {
+      selected.add(parentId);
+      parentId = parentMap.get(parentId);
+    }
+  });
+
+  return [...selected];
+}
+
 /** 打开菜单权限弹窗 */
 async function handleAssignMenu(record: RoleRecord) {
   menuRoleId.value = record.id;
   menuRoleName.value = record.roleName;
+  // 菜单树未加载时先加载，否则无法补全上级菜单
+  if (menuTree.value.length === 0) {
+    await loadMenuTree();
+  }
   // 从详情接口获取完整的角色信息（包含 menuIds）
   try {
     const roleDetail = await getRoleDetail(record.id);
-    checkedMenuIds.value = roleDetail.menuIds || [];
+    checkedMenuIds.value = completeMenuIdsWithAncestors(
+      roleDetail.menuIds || [],
+      menuTree.value,
+    );
   } catch (error) {
     console.error('获取角色详情失败:', error);
     checkedMenuIds.value = [];
@@ -338,13 +411,35 @@ async function handleAssignMenu(record: RoleRecord) {
   menuVisible.value = true;
 }
 
-/** 菜单树选中事件 */
-function handleMenuCheck(checked: number[] | { checked: number[]; halfChecked: number[] }) {
-  if (Array.isArray(checked)) {
-    checkedMenuIds.value = checked;
-  } else {
-    checkedMenuIds.value = checked.checked;
+/**
+ * 菜单树选中事件
+ *
+ * 权限树使用 checkStrictly 模式，父子联动在此手动实现：
+ * 勾选/取消父节点时同步处理所有子节点，并自动补全上级菜单。
+ * 这样可以避免 ant-design-vue 默认级联模式把未授权的兄弟节点误显示为已勾选。
+ */
+function handleMenuCheck(
+  _checked: unknown,
+  info: { checked: boolean; node: { key: number | string } },
+) {
+  const node = findMenuById(menuTree.value, Number(info.node.key));
+  if (!node) {
+    return;
   }
+
+  const next = new Set(checkedMenuIds.value);
+  const affectedIds = collectMenuAndChildrenIds(node);
+
+  if (info.checked) {
+    // 勾选时同步勾选所有子节点
+    affectedIds.forEach((id) => next.add(id));
+  } else {
+    // 取消勾选时同步取消所有子节点
+    affectedIds.forEach((id) => next.delete(id));
+  }
+
+  // 补全上级菜单，确保仍能访问对应页面
+  checkedMenuIds.value = completeMenuIdsWithAncestors([...next], menuTree.value);
 }
 
 /** 提交菜单权限 */
@@ -352,7 +447,7 @@ async function handleMenuSubmit() {
   menuSubmitting.value = true;
   try {
     await assignRoleMenus(menuRoleId.value!, checkedMenuIds.value);
-    message.success('菜单权限分配成功');
+    message.success($t('page.sys.role.menuAssigned'));
     menuVisible.value = false;
     loadData();
   } catch (error) {
@@ -437,7 +532,7 @@ async function handleDataScopeSubmit() {
   try {
     const deptIds = dataScopeType.value === 5 ? checkedDeptIds.value : undefined;
     await setRoleDataScope(dataScopeRoleId.value!, dataScopeType.value, deptIds);
-    message.success('数据权限设置成功');
+    message.success($t('page.sys.role.dataScopeSet'));
     dataScopeVisible.value = false;
     loadData();
   } catch (error) {
@@ -461,42 +556,42 @@ onMounted(() => {
     <!-- 搜索区域 -->
     <Card class="mb-4">
       <Form layout="inline" :model="searchForm">
-        <FormItem label="角色名称">
+        <FormItem :label="$t('page.sys.role.roleName')">
           <Input
             v-model:value="searchForm.roleName"
-            placeholder="请输入角色名称"
+            :placeholder="$t('page.sys.role.pleaseInputRoleName')"
             allow-clear
             @pressEnter="handleSearch"
           />
         </FormItem>
-        <FormItem label="角色编码">
+        <FormItem :label="$t('page.sys.role.roleCode')">
           <Input
             v-model:value="searchForm.roleCode"
-            placeholder="请输入角色编码"
+            :placeholder="$t('page.sys.role.pleaseInputRoleCode')"
             allow-clear
             @pressEnter="handleSearch"
           />
         </FormItem>
-        <FormItem label="状态">
+        <FormItem :label="$t('page.sys.common.status')">
           <Select
             v-model:value="searchForm.status"
-            placeholder="请选择状态"
+            :placeholder="$t('page.sys.role.pleaseSelectStatus')"
             allow-clear
             style="width: 120px"
           >
-            <SelectOption :value="1">启用</SelectOption>
-            <SelectOption :value="0">禁用</SelectOption>
+            <SelectOption :value="1">{{ $t('page.sys.common.enabled') }}</SelectOption>
+            <SelectOption :value="0">{{ $t('page.sys.common.disabled') }}</SelectOption>
           </Select>
         </FormItem>
         <FormItem>
           <Space>
             <Button type="primary" @click="handleSearch">
               <SearchOutlined />
-              查询
+              {{ $t('page.sys.common.search') }}
             </Button>
             <Button @click="handleResetSearch">
               <ReloadOutlined />
-              重置
+              {{ $t('page.sys.common.reset') }}
             </Button>
           </Space>
         </FormItem>
@@ -507,9 +602,13 @@ onMounted(() => {
     <Card>
       <template #title>
         <Space>
-          <Button type="primary" @click="handleCreate">
+          <Button
+            v-access:code="'sys:role:add'"
+            type="primary"
+            @click="handleCreate"
+          >
             <PlusOutlined />
-            新增角色
+            {{ $t('page.sys.role.addRole') }}
           </Button>
         </Space>
       </template>
@@ -526,25 +625,45 @@ onMounted(() => {
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'action'">
             <Space>
-              <Button type="link" size="small" @click="handleEdit(record)">
+              <Button
+                v-access:code="'sys:role:edit'"
+                type="link"
+                size="small"
+                @click="handleEdit(record)"
+              >
                 <EditOutlined />
-                编辑
+                {{ $t('page.sys.common.edit') }}
               </Button>
-              <Button type="link" size="small" @click="handleAssignMenu(record)">
+              <Button
+                v-access:code="'sys:role:assign'"
+                type="link"
+                size="small"
+                @click="handleAssignMenu(record)"
+              >
                 <SafetyCertificateOutlined />
-                菜单权限
+                {{ $t('page.sys.role.menuPermission') }}
               </Button>
-              <Button type="link" size="small" @click="handleSetDataScope(record)">
+              <Button
+                v-access:code="'sys:role:assign'"
+                type="link"
+                size="small"
+                @click="handleSetDataScope(record)"
+              >
                 <ApartmentOutlined />
-                数据权限
+                {{ $t('page.sys.role.dataPermission') }}
               </Button>
               <Popconfirm
-                title="确定要删除该角色吗？"
+                :title="$t('page.sys.role.deleteConfirm')"
                 @confirm="handleDelete(record.id)"
               >
-                <Button type="link" size="small" danger>
+                <Button
+                  v-access:code="'sys:role:delete'"
+                  type="link"
+                  size="small"
+                  danger
+                >
                   <DeleteOutlined />
-                  删除
+                  {{ $t('page.sys.common.delete') }}
                 </Button>
               </Popconfirm>
             </Space>
@@ -556,25 +675,25 @@ onMounted(() => {
     <!-- 角色表单弹窗 -->
     <Modal
       v-model:open="formVisible"
-      :title="formMode === 'create' ? '新增角色' : '编辑角色'"
+      :title="formMode === 'create' ? $t('page.sys.role.addRole') : $t('page.sys.role.editRole')"
       :confirm-loading="formSubmitting"
       @ok="handleFormSubmit"
     >
       <Form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
-        <FormItem label="角色名称" required>
+        <FormItem :label="$t('page.sys.role.roleName')" required>
           <Input
             v-model:value="formData.roleName"
-            placeholder="请输入角色名称"
+            :placeholder="$t('page.sys.role.pleaseInputRoleName')"
           />
         </FormItem>
-        <FormItem label="角色编码" required>
+        <FormItem :label="$t('page.sys.role.roleCode')" required>
           <Input
             v-model:value="formData.roleCode"
-            placeholder="请输入角色编码"
+            :placeholder="$t('page.sys.role.pleaseInputRoleCode')"
             :disabled="formMode === 'edit'"
           />
         </FormItem>
-        <FormItem label="排序">
+        <FormItem :label="$t('page.sys.common.sort')">
           <InputNumber
             v-model:value="formData.sort"
             :min="0"
@@ -582,16 +701,16 @@ onMounted(() => {
             style="width: 100%"
           />
         </FormItem>
-        <FormItem label="状态">
+        <FormItem :label="$t('page.sys.common.status')">
           <Select v-model:value="formData.status">
-            <SelectOption :value="1">启用</SelectOption>
-            <SelectOption :value="0">禁用</SelectOption>
+            <SelectOption :value="1">{{ $t('page.sys.common.enabled') }}</SelectOption>
+            <SelectOption :value="0">{{ $t('page.sys.common.disabled') }}</SelectOption>
           </Select>
         </FormItem>
-        <FormItem label="备注">
+        <FormItem :label="$t('page.sys.common.remark')">
           <Textarea
             v-model:value="formData.remark"
-            placeholder="请输入备注"
+            :placeholder="$t('page.sys.role.pleaseInputRemark')"
             :rows="3"
           />
         </FormItem>
@@ -601,20 +720,21 @@ onMounted(() => {
     <!-- 菜单权限弹窗 -->
     <Modal
       v-model:open="menuVisible"
-      title="分配菜单权限"
+      :title="$t('page.sys.role.assignMenuTitle')"
       :confirm-loading="menuSubmitting"
       width="500px"
       @ok="handleMenuSubmit"
     >
       <div class="mb-4">
-        <span class="text-gray-500">角色：</span>
+        <span class="text-gray-500">{{ $t('page.sys.role.roleLabel') }}：</span>
         <Tag color="blue">{{ menuRoleName }}</Tag>
       </div>
       <div class="border rounded p-3 max-h-96 overflow-auto">
         <Tree
-          v-model:checkedKeys="checkedMenuIds"
+          :checked-keys="checkedMenuIds"
           :tree-data="menuTreeData"
           checkable
+          check-strictly
           default-expand-all
           @check="handleMenuCheck"
         />
@@ -624,16 +744,16 @@ onMounted(() => {
     <!-- 数据权限弹窗 -->
     <Modal
       v-model:open="dataScopeVisible"
-      title="设置数据权限"
+      :title="$t('page.sys.role.dataScopeTitle')"
       :confirm-loading="dataScopeSubmitting"
       width="500px"
       @ok="handleDataScopeSubmit"
     >
       <Form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
-        <FormItem label="角色">
+        <FormItem :label="$t('page.sys.role.roleLabel')">
           <Tag color="blue">{{ dataScopeRoleName }}</Tag>
         </FormItem>
-        <FormItem label="权限范围" required>
+        <FormItem :label="$t('page.sys.role.permissionRange')" required>
           <Select v-model:value="dataScopeType" style="width: 100%">
             <SelectOption
               v-for="option in dataScopeOptions"
@@ -644,7 +764,7 @@ onMounted(() => {
             </SelectOption>
           </Select>
         </FormItem>
-        <FormItem v-if="dataScopeType === 5" label="选择部门">
+        <FormItem v-if="dataScopeType === 5" :label="$t('page.sys.role.selectDept')">
           <div class="border rounded p-3 max-h-64 overflow-auto">
             <Tree
               v-model:checkedKeys="checkedDeptIds"

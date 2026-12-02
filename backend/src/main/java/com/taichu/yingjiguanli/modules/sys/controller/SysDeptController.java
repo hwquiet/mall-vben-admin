@@ -68,7 +68,7 @@ public class SysDeptController {
     public ApiResponse<DeptVO> getById(
             @Parameter(description = "部门ID") @PathVariable Long id) {
         return ApiResponse.success(deptService.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "部门不存在")));
+                .orElseThrow(() -> new BusinessException(404, "error.dept.not-found")));
     }
 
     /**

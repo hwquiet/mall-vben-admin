@@ -5,7 +5,9 @@ import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
 import com.taichu.yingjiguanli.common.ApiResponse;
 import com.taichu.yingjiguanli.common.BusinessException;
+import com.taichu.yingjiguanli.common.i18n.I18nService;
 import jakarta.validation.ConstraintViolationException;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
@@ -24,7 +26,10 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
+
+    private final I18nService i18nService;
 
     /**
      * 处理未登录异常
@@ -32,14 +37,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotLoginException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ApiResponse<Void> handleNotLoginException(NotLoginException e) {
-        String message = switch (e.getType()) {
-            case NotLoginException.NOT_TOKEN -> "未提供Token";
-            case NotLoginException.INVALID_TOKEN -> "Token无效";
-            case NotLoginException.TOKEN_TIMEOUT -> "Token已过期";
-            case NotLoginException.BE_REPLACED -> "账号已在其他地方登录";
-            case NotLoginException.KICK_OUT -> "账号已被踢下线";
-            default -> "未登录";
+        String messageKey = switch (e.getType()) {
+            case NotLoginException.NOT_TOKEN -> "error.auth.not-token";
+            case NotLoginException.INVALID_TOKEN -> "error.auth.invalid-token";
+            case NotLoginException.TOKEN_TIMEOUT -> "error.auth.token-timeout";
+            case NotLoginException.BE_REPLACED -> "error.auth.be-replaced";
+            case NotLoginException.KICK_OUT -> "error.auth.kick-out";
+            default -> "error.auth.not-login";
         };
+        String message = i18nService.getMessage(messageKey, "未登录");
         log.warn("未登录异常: type={}, message={}", e.getType(), message);
         return ApiResponse.error(401, message);
     }
@@ -50,8 +56,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotPermissionException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ApiResponse<Void> handleNotPermissionException(NotPermissionException e) {
-        log.warn("无权限异常: permission={}", e.getPermission());
-        return ApiResponse.error(403, "无权限: " + e.getPermission());
+        String message = i18nService.getMessage(
+                "error.auth.no-permission", "无权限: {0}", e.getPermission());
+        log.warn("无权限异常: permission={}, message={}", e.getPermission(), message);
+        return ApiResponse.error(403, message);
     }
 
     /**
@@ -60,8 +68,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotRoleException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ApiResponse<Void> handleNotRoleException(NotRoleException e) {
-        log.warn("无角色异常: role={}", e.getRole());
-        return ApiResponse.error(403, "无角色: " + e.getRole());
+        String message = i18nService.getMessage(
+                "error.auth.no-role", "无角色: {0}", e.getRole());
+        log.warn("无角色异常: role={}, message={}", e.getRole(), message);
+        return ApiResponse.error(403, message);
     }
 
     /**
@@ -69,8 +79,10 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(BusinessException.class)
     public ApiResponse<Void> handleBusinessException(BusinessException e) {
-        log.warn("业务异常: {}", e.getMessage());
-        return ApiResponse.error(e.getCode(), e.getMessage());
+        String message = i18nService.getMessage(
+                e.getMessageKey(), e.getMessageKey(), e.getArgs());
+        log.warn("业务异常: code={}, message={}", e.getCode(), message);
+        return ApiResponse.error(e.getCode(), message);
     }
 
     /**
@@ -80,7 +92,8 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiResponse<Void> handleValidationException(MethodArgumentNotValidException e) {
         String message = e.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .map(error -> error.getField() + ": "
+                        + i18nService.resolveMessage(error.getDefaultMessage()))
                 .collect(Collectors.joining(", "));
         log.warn("参数校验失败: {}", message);
         return ApiResponse.error(400, message);
@@ -93,7 +106,8 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiResponse<Void> handleBindException(BindException e) {
         String message = e.getFieldErrors().stream()
-                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .map(error -> error.getField() + ": "
+                        + i18nService.resolveMessage(error.getDefaultMessage()))
                 .collect(Collectors.joining(", "));
         log.warn("绑定异常: {}", message);
         return ApiResponse.error(400, message);
@@ -106,7 +120,8 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiResponse<Void> handleConstraintViolationException(ConstraintViolationException e) {
         String message = e.getConstraintViolations().stream()
-                .map(v -> v.getPropertyPath() + ": " + v.getMessage())
+                .map(v -> v.getPropertyPath() + ": "
+                        + i18nService.resolveMessage(v.getMessage()))
                 .collect(Collectors.joining(", "));
         log.warn("约束违反: {}", message);
         return ApiResponse.error(400, message);
@@ -119,6 +134,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiResponse<Void> handleException(Exception e) {
         log.error("系统异常", e);
-        return ApiResponse.error(500, "系统异常，请稍后重试");
+        return ApiResponse.error(500,
+                i18nService.getMessage("error.system", "系统异常，请稍后重试"));
     }
 }

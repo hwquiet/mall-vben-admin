@@ -6,7 +6,6 @@ import type { RequestClientOptions } from '@vben/request';
 import { useAppConfig } from '@vben/hooks';
 import { preferences } from '@vben/preferences';
 import {
-  authenticateResponseInterceptor,
   defaultResponseInterceptor,
   errorMessageResponseInterceptor,
   RequestClient,
@@ -17,8 +16,6 @@ import { message } from 'ant-design-vue';
 
 import { useAuthStore } from '#/store';
 
-import { refreshTokenApi } from './core';
-
 const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
@@ -27,33 +24,35 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     baseURL,
   });
 
-  /**
-   * 重新认证逻辑
-   */
-  async function doReAuthenticate() {
-    console.warn('Access token or refresh token is invalid or expired. ');
-    const accessStore = useAccessStore();
-    const authStore = useAuthStore();
-    accessStore.setAccessToken(null);
-    if (
-      preferences.app.loginExpiredMode === 'modal' &&
-      accessStore.isAccessChecked
-    ) {
-      accessStore.setLoginExpired(true);
-    } else {
-      await authStore.logout();
-    }
-  }
+  /** 是否正在处理登录过期，避免并发请求重复提示和跳转 */
+  let isHandlingLoginExpired = false;
 
   /**
-   * 刷新token逻辑
+   * 登录过期处理：提示用户并重定向到登录页
+   *
+   * @param msg 提示信息（优先使用后端 NotLoginException 返回的消息）
    */
-  async function doRefreshToken() {
-    const accessStore = useAccessStore();
-    const resp = await refreshTokenApi();
-    const newToken = resp.data;
-    accessStore.setAccessToken(newToken);
-    return newToken;
+  async function handleLoginExpired(msg: string) {
+    if (isHandlingLoginExpired) {
+      return;
+    }
+    isHandlingLoginExpired = true;
+    try {
+      message.error(msg);
+      const accessStore = useAccessStore();
+      const authStore = useAuthStore();
+      // 清除本地 token，logout 内会重置所有状态并跳转登录页
+      accessStore.setAccessToken(null);
+      await authStore.logout();
+    } catch (error) {
+      // 跳转失败时不阻断原始 401 错误的抛出
+      console.error('处理登录过期失败:', error);
+    } finally {
+      // 延迟释放，避免同一时刻的并发 401 重复提示
+      setTimeout(() => {
+        isHandlingLoginExpired = false;
+      }, 3000);
+    }
   }
 
   function formatToken(token: null | string) {
@@ -81,20 +80,30 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     }),
   );
 
-  // token过期的处理
-  client.addResponseInterceptor(
-    authenticateResponseInterceptor({
-      client,
-      doReAuthenticate,
-      doRefreshToken,
-      enableRefreshToken: preferences.app.enableRefreshToken,
-      formatToken,
-    }),
-  );
+  // 未登录 / 登录过期处理
+  // 后端捕获 NotLoginException 后返回 HTTP 401 + ApiResponse，
+  // 这里取出后端提示信息，提示用户并重定向到登录页
+  client.addResponseInterceptor({
+    rejected: async (error) => {
+      if (error?.response?.status === 401) {
+        const responseData = error.response.data ?? {};
+        const errorMessage =
+          responseData?.message ??
+          responseData?.error ??
+          '登录已过期，请重新登录';
+        await handleLoginExpired(errorMessage);
+      }
+      throw error;
+    },
+  });
 
   // 通用的错误处理,如果没有进入上面的错误处理逻辑，就会进入这里
   client.addResponseInterceptor(
     errorMessageResponseInterceptor((msg: string, error) => {
+      // 401 已在登录过期拦截器中统一提示并跳转登录页，这里不再重复提示
+      if (error?.response?.status === 401) {
+        return;
+      }
       // 这里可以根据业务进行定制,你可以拿到 error 内的信息进行定制化处理，根据不同的 code 做不同的提示，而不是直接使用 message.error 提示 msg
       // 当前mock接口返回的错误字段是 error 或者 message
       const responseData = error?.response?.data ?? {};

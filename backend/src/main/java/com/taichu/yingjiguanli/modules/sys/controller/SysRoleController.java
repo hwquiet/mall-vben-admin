@@ -69,7 +69,7 @@ public class SysRoleController {
     public ApiResponse<RoleVO> getById(
             @Parameter(description = "角色ID") @PathVariable Long id) {
         return ApiResponse.success(roleService.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "角色不存在")));
+                .orElseThrow(() -> new BusinessException(404, "error.role.not-found")));
     }
 
     /**
@@ -124,7 +124,7 @@ public class SysRoleController {
      * @return 操作结果
      */
     @PutMapping("/{id}/menu")
-    @SaCheckPermission("sys:role:edit")
+    @SaCheckPermission("sys:role:assign")
     @Operation(summary = "分配菜单权限")
     public ApiResponse<Void> assignMenus(
             @Parameter(description = "角色ID") @PathVariable Long id,
@@ -141,7 +141,7 @@ public class SysRoleController {
      * @return 操作结果
      */
     @PutMapping("/{id}/data-scope")
-    @SaCheckPermission("sys:role:edit")
+    @SaCheckPermission("sys:role:assign")
     @Operation(summary = "设置数据权限范围")
     public ApiResponse<Void> setDataScope(
             @Parameter(description = "角色ID") @PathVariable Long id,

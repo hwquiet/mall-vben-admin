@@ -16,13 +16,13 @@ public class TestDataScopeDTO {
     /**
      * 标题
      */
-    @NotBlank(message = "标题不能为空")
-    @Size(max = 100, message = "标题长度不能超过100个字符")
+    @NotBlank(message = "{validation.title.not-blank}")
+    @Size(max = 100, message = "{validation.title.size}")
     private String title;
 
     /**
      * 内容
      */
-    @Size(max = 500, message = "内容长度不能超过500个字符")
+    @Size(max = 500, message = "{validation.content.size}")
     private String content;
 }

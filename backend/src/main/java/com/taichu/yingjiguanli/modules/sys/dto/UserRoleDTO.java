@@ -17,6 +17,6 @@ public class UserRoleDTO {
     /**
      * 角色ID列表
      */
-    @NotEmpty(message = "角色列表不能为空")
+    @NotEmpty(message = "{validation.roles.not-empty}")
     private List<Long> roleIds;
 }

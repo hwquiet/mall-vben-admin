@@ -41,6 +41,7 @@ import {
   deleteDept,
   type DeptRecord,
 } from '#/api/sys/dept';
+import { $t } from '#/locales';
 
 defineOptions({ name: 'DeptManagement' });
 
@@ -57,20 +58,22 @@ const expandedRowKeys = ref<number[]>([]);
 
 /** 表格列配置 */
 const columns: TableColumnsType = [
-  { title: '部门名称', dataIndex: 'deptName', width: 250 },
-  { title: '排序', dataIndex: 'orderNum', width: 100 },
+  { title: $t('page.sys.dept.deptName'), dataIndex: 'deptName', width: 250 },
+  { title: $t('page.sys.common.sort'), dataIndex: 'orderNum', width: 100 },
   {
-    title: '状态',
+    title: $t('page.sys.common.status'),
     dataIndex: 'status',
     width: 100,
     customRender: ({ record }) =>
       h(Tag, { color: record.status === 1 ? 'success' : 'error' }, () =>
-        record.status === 1 ? '启用' : '禁用'
+        record.status === 1
+          ? $t('page.sys.common.enabled')
+          : $t('page.sys.common.disabled')
       ),
   },
-  { title: '创建时间', dataIndex: 'createdAt', width: 180 },
+  { title: $t('page.sys.common.createdAt'), dataIndex: 'createdAt', width: 180 },
   {
-    title: '操作',
+    title: $t('page.sys.common.operation'),
     key: 'action',
     width: 200,
     fixed: 'right',
@@ -110,7 +113,7 @@ function getAllDeptIds(depts: DeptRecord[]): number[] {
 async function handleDelete(id: number) {
   try {
     await deleteDept(id);
-    message.success('删除成功');
+    message.success($t('page.sys.common.deleteSuccess'));
     loadData();
   } catch (error) {
     console.error('删除部门失败:', error);
@@ -131,7 +134,7 @@ function transformToTreeSelect(depts: DeptRecord[]): any[] {
 /** 计算父级部门选项 */
 const parentDeptOptions = computed(() => {
   return [
-    { value: 0, title: '顶级部门' },
+    { value: 0, title: $t('page.sys.dept.topDept') },
     ...transformToTreeSelect(deptTree.value),
   ];
 });
@@ -189,17 +192,17 @@ function handleEdit(record: DeptRecord) {
 /** 提交表单 */
 async function handleFormSubmit() {
   if (!formData.deptName.trim()) {
-    message.warning('请输入部门名称');
+    message.warning($t('page.sys.dept.pleaseInputDeptName'));
     return;
   }
   formSubmitting.value = true;
   try {
     if (formMode.value === 'create') {
       await createDept(formData);
-      message.success('部门创建成功');
+      message.success($t('page.sys.dept.created'));
     } else {
       await updateDept(editingId.value!, formData);
-      message.success('部门更新成功');
+      message.success($t('page.sys.dept.updated'));
     }
     formVisible.value = false;
     loadData();
@@ -227,13 +230,17 @@ onMounted(() => {
     <!-- 操作区域 -->
     <Card class="mb-4">
       <Space>
-        <Button type="primary" @click="handleCreate(0)">
+        <Button
+          v-access:code="'sys:dept:add'"
+          type="primary"
+          @click="handleCreate(0)"
+        >
           <PlusOutlined />
-          新增部门
+          {{ $t('page.sys.dept.addDept') }}
         </Button>
         <Button @click="loadData">
           <ReloadOutlined />
-          刷新
+          {{ $t('page.sys.common.refresh') }}
         </Button>
       </Space>
     </Card>
@@ -259,21 +266,36 @@ onMounted(() => {
           </template>
           <template v-if="column.key === 'action'">
             <Space>
-              <Button type="link" size="small" @click="handleAddChild(record)">
+              <Button
+                v-access:code="'sys:dept:add'"
+                type="link"
+                size="small"
+                @click="handleAddChild(record)"
+              >
                 <PlusOutlined />
-                添加
+                {{ $t('page.sys.dept.addChild') }}
               </Button>
-              <Button type="link" size="small" @click="handleEdit(record)">
+              <Button
+                v-access:code="'sys:dept:edit'"
+                type="link"
+                size="small"
+                @click="handleEdit(record)"
+              >
                 <EditOutlined />
-                编辑
+                {{ $t('page.sys.common.edit') }}
               </Button>
               <Popconfirm
-                title="确定要删除该部门吗？如有子部门或关联用户将无法删除！"
+                :title="$t('page.sys.dept.deleteConfirm')"
                 @confirm="handleDelete(record.id)"
               >
-                <Button type="link" size="small" danger>
+                <Button
+                  v-access:code="'sys:dept:delete'"
+                  type="link"
+                  size="small"
+                  danger
+                >
                   <DeleteOutlined />
-                  删除
+                  {{ $t('page.sys.common.delete') }}
                 </Button>
               </Popconfirm>
             </Space>
@@ -285,33 +307,33 @@ onMounted(() => {
     <!-- 部门表单弹窗 -->
     <Modal
       v-model:open="formVisible"
-      :title="formMode === 'create' ? '新增部门' : '编辑部门'"
+      :title="formMode === 'create' ? $t('page.sys.dept.addDept') : $t('page.sys.dept.editDept')"
       :confirm-loading="formSubmitting"
       width="500px"
       @ok="handleFormSubmit"
     >
       <Form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
         <!-- 父级部门 -->
-        <FormItem label="父级部门">
+        <FormItem :label="$t('page.sys.dept.parentDept')">
           <TreeSelect
             v-model:value="formData.parentId"
             :tree-data="parentDeptOptions"
-            placeholder="请选择父级部门"
+            :placeholder="$t('page.sys.dept.pleaseSelectParent')"
             tree-default-expand-all
             :field-names="{ label: 'title', value: 'value', children: 'children' }"
           />
         </FormItem>
 
         <!-- 部门名称 -->
-        <FormItem label="部门名称" required>
+        <FormItem :label="$t('page.sys.dept.deptName')" required>
           <Input
             v-model:value="formData.deptName"
-            placeholder="请输入部门名称"
+            :placeholder="$t('page.sys.dept.pleaseInputDeptName')"
           />
         </FormItem>
 
         <!-- 排序 -->
-        <FormItem label="排序">
+        <FormItem :label="$t('page.sys.common.sort')">
           <InputNumber
             v-model:value="formData.orderNum"
             :min="0"
@@ -321,10 +343,10 @@ onMounted(() => {
         </FormItem>
 
         <!-- 状态 -->
-        <FormItem label="状态">
+        <FormItem :label="$t('page.sys.common.status')">
           <RadioGroup v-model:value="formData.status">
-            <Radio :value="1">启用</Radio>
-            <Radio :value="0">禁用</Radio>
+            <Radio :value="1">{{ $t('page.sys.common.enabled') }}</Radio>
+            <Radio :value="0">{{ $t('page.sys.common.disabled') }}</Radio>
           </RadioGroup>
         </FormItem>
       </Form>

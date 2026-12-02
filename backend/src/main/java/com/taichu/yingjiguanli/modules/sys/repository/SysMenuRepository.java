@@ -71,6 +71,26 @@ public interface SysMenuRepository extends JpaRepository<SysMenu, Long>, JpaSpec
     List<SysMenu> findMenusByUserId(Long userId);
 
     /**
+     * 查询用户拥有的全部菜单 (包含按钮)
+     *
+     * <p>用于补全父级菜单：即使角色只分配了按钮权限，也能通过按钮找到其上级菜单。</p>
+     *
+     * @param userId 用户ID
+     * @return 菜单列表 (包含按钮)
+     */
+    @Query("""
+            SELECT DISTINCT m FROM SysMenu m
+            INNER JOIN SysRole r ON m MEMBER OF r.menus
+            INNER JOIN SysUser u ON r MEMBER OF u.roles
+            WHERE u.id = :userId
+            AND m.status = 1
+            AND r.status = 1
+            AND r.delFlag = 0
+            ORDER BY m.sort ASC
+            """)
+    List<SysMenu> findAllMenusByUserId(Long userId);
+
+    /**
      * 查询角色拥有的菜单ID列表
      *
      * @param roleId 角色ID

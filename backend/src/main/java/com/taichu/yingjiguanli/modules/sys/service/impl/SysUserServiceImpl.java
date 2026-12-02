@@ -3,6 +3,7 @@ package com.taichu.yingjiguanli.modules.sys.service.impl;
 import com.taichu.yingjiguanli.common.BusinessException;
 import com.taichu.yingjiguanli.common.annotation.DataScope;
 import com.taichu.yingjiguanli.common.datascope.DataScopeHelper;
+import com.taichu.yingjiguanli.common.i18n.I18nService;
 import com.taichu.yingjiguanli.modules.sys.dto.*;
 import com.taichu.yingjiguanli.modules.sys.entity.SysDept;
 import com.taichu.yingjiguanli.modules.sys.entity.SysRole;
@@ -43,6 +44,7 @@ public class SysUserServiceImpl implements SysUserService {
     private final SysDeptRepository deptRepository;
     private final PasswordEncoder passwordEncoder;
     private final DataScopeHelper dataScopeHelper;
+    private final I18nService i18nService;
 
     @Override
     @Transactional
@@ -51,7 +53,7 @@ public class SysUserServiceImpl implements SysUserService {
 
         // 检查用户名是否已存在
         if (userRepository.existsByUsernameAndDelFlag(dto.getUsername(), 0)) {
-            throw new BusinessException("用户名已存在");
+            throw new BusinessException("error.user.username-exists");
         }
 
         // 创建用户实体
@@ -87,7 +89,7 @@ public class SysUserServiceImpl implements SysUserService {
         // 查找用户
         SysUser user = userRepository.findById(id)
                 .filter(u -> u.getDelFlag() == 0)
-                .orElseThrow(() -> new BusinessException(404, "用户不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 更新属性
         if (StringUtils.hasText(dto.getRealName())) {
@@ -130,11 +132,11 @@ public class SysUserServiceImpl implements SysUserService {
         // 检查用户是否存在
         SysUser user = userRepository.findById(id)
                 .filter(u -> u.getDelFlag() == 0)
-                .orElseThrow(() -> new BusinessException(404, "用户不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 禁止删除 admin 用户
         if ("admin".equals(user.getUsername())) {
-            throw new BusinessException("不能删除管理员用户");
+            throw new BusinessException("error.user.admin-delete");
         }
 
         // 软删除
@@ -151,6 +153,7 @@ public class SysUserServiceImpl implements SysUserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     @DataScope(deptAlias = "", userAlias = "")
     public Page<UserVO> findPage(UserQueryDTO query) {
         log.info("分页查询用户: {}", query);
@@ -206,7 +209,8 @@ public class SysUserServiceImpl implements SysUserService {
 
         Page<SysUser> page = userRepository.findAll(spec, pageRequest);
 
-        return page.map(this::convertToVO);
+        // 列表页也需要返回用户角色，用于展示角色列和编辑回显
+        return page.map(user -> convertToVO(user, true));
     }
 
     @Override
@@ -216,7 +220,7 @@ public class SysUserServiceImpl implements SysUserService {
 
         // 检查用户是否存在
         if (!userRepository.existsById(id)) {
-            throw new BusinessException(404, "用户不存在");
+            throw new BusinessException(404, "error.user.not-found");
         }
 
         // 加密新密码
@@ -235,11 +239,11 @@ public class SysUserServiceImpl implements SysUserService {
         // 检查用户是否存在
         SysUser user = userRepository.findById(id)
                 .filter(u -> u.getDelFlag() == 0)
-                .orElseThrow(() -> new BusinessException(404, "用户不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 禁止禁用 admin 用户
         if ("admin".equals(user.getUsername()) && dto.getStatus() == 0) {
-            throw new BusinessException("不能禁用管理员用户");
+            throw new BusinessException("error.user.admin-disable");
         }
 
         // 更新状态
@@ -255,14 +259,14 @@ public class SysUserServiceImpl implements SysUserService {
         // 查找用户
         SysUser user = userRepository.findById(id)
                 .filter(u -> u.getDelFlag() == 0)
-                .orElseThrow(() -> new BusinessException(404, "用户不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 获取角色
         Set<SysRole> roles = new HashSet<>(roleRepository.findAllById(dto.getRoleIds()));
 
         // 验证所有角色都存在
         if (roles.size() != dto.getRoleIds().size()) {
-            throw new BusinessException("部分角色不存在");
+            throw new BusinessException("error.user.roles-part-not-found");
         }
 
         // 更新用户角色
@@ -306,10 +310,12 @@ public class SysUserServiceImpl implements SysUserService {
         vo.setCreatedAt(user.getCreateTime());
         vo.setUpdatedAt(user.getUpdateTime());
 
-        // 设置部门名称
+        // 设置部门名称 (按当前语言翻译)
         if (user.getDeptId() != null) {
             deptRepository.findById(user.getDeptId())
-                    .ifPresent(dept -> vo.setDeptName(dept.getDeptName()));
+                    .ifPresent(dept -> vo.setDeptName(i18nService.translate(
+                            I18nService.RESOURCE_DEPT, dept.getId(),
+                            I18nService.FIELD_DEPT_NAME, dept.getDeptName())));
         }
 
         // 设置角色列表 (仅在需要时获取，避免懒加载异常)
@@ -319,7 +325,9 @@ public class SysUserServiceImpl implements SysUserService {
                         .map(role -> {
                             UserVO.RoleVO roleVO = new UserVO.RoleVO();
                             roleVO.setId(role.getId());
-                            roleVO.setRoleName(role.getRoleName());
+                            roleVO.setRoleName(i18nService.translate(
+                                    I18nService.RESOURCE_ROLE, role.getId(),
+                                    I18nService.FIELD_ROLE_NAME, role.getRoleName()));
                             roleVO.setRoleCode(role.getRoleCode());
                             return roleVO;
                         })

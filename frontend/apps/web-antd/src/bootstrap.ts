@@ -2,7 +2,7 @@ import { createApp, watchEffect } from 'vue';
 
 import { registerAccessDirective } from '@vben/access';
 import { registerLoadingDirective } from '@vben/common-ui/es/loading';
-import { preferences } from '@vben/preferences';
+import { preferences, updatePreferences } from '@vben/preferences';
 import { initStores } from '@vben/stores';
 import '@vben/styles';
 import '@vben/styles/antd';
@@ -60,12 +60,22 @@ async function bootstrap(namespace: string) {
   const { MotionPlugin } = await import('@vben/plugins/motion');
   app.use(MotionPlugin);
 
+  // 应用显示名称国际化（侧边栏、登录页等位置使用 preferences.app.name）
+  watchEffect(() => {
+    updatePreferences({
+      app: {
+        name: $t('page.appName'),
+      },
+    });
+  });
+
   // 动态更新标题
   watchEffect(() => {
     if (preferences.app.dynamicTitle) {
       const routeTitle = router.currentRoute.value.meta?.title;
-      const pageTitle =
-        (routeTitle ? `${$t(routeTitle)} - ` : '') + preferences.app.name;
+      // 浏览器标签页标题使用国际化应用名
+      const appName = $t('page.appName');
+      const pageTitle = (routeTitle ? `${$t(routeTitle)} - ` : '') + appName;
       useTitle(pageTitle);
     }
   });

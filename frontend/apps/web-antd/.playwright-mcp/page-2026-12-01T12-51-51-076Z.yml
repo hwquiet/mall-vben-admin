@@ -1,0 +1,268 @@
+- generic [active] [ref=f16e10]:
+  - generic [ref=f16e97]:
+    - complementary [ref=f16e98]:
+      - generic [ref=f16e99] [cursor=pointer]
+      - link "管理系统 管理系统管理系统" [ref=f16e104] [cursor=pointer]:
+        - /url: javascript:void 0
+        - img "管理系统管理系统" [ref=f16e107]
+        - generic [ref=f16e108]: 管理系统管理系统
+      - menu [ref=f16e111]:
+        - listitem [ref=f16e112]:
+          - generic [ref=f16e113] [cursor=pointer]: 系统管理
+          - list:
+            - menuitem "用户管理" [ref=f16e119] [cursor=pointer]
+            - menuitem "角色管理" [ref=f16e124] [cursor=pointer]
+            - menuitem "菜单管理" [ref=f16e129] [cursor=pointer]
+            - menuitem "部门管理" [ref=f16e134] [cursor=pointer]
+        - listitem [ref=f16e139]:
+          - generic [ref=f16e140] [cursor=pointer]: 权限测试
+      - generic [ref=f16e147] [cursor=pointer]
+    - generic [ref=f16e151]:
+      - generic [ref=f16e152]:
+        - banner [ref=f16e153]:
+          - button [ref=f16e154] [cursor=pointer]
+          - button [ref=f16e157] [cursor=pointer]
+          - generic [ref=f16e162]:
+            - generic [ref=f16e164] [cursor=pointer]:
+              - generic [ref=f16e168]: 搜索
+              - generic [ref=f16e169]: Ctrl K
+            - button [ref=f16e172] [cursor=pointer]
+            - button "light" [ref=f16e177] [cursor=pointer]
+            - button [ref=f16e186] [cursor=pointer]
+            - button [ref=f16e192] [cursor=pointer]
+            - button [ref=f16e195] [cursor=pointer]
+            - button [ref=f16e201] [cursor=pointer]:
+              - button [ref=f16e203]
+            - button "理员" [ref=f16e208] [cursor=pointer]
+        - generic [ref=f16e215]:
+          - generic [ref=f16e216]: 用户管理
+          - generic [ref=f16e234]:
+            - button [ref=f16e235] [cursor=pointer]
+            - generic [ref=f16e239] [cursor=pointer]
+      - main [ref=f16e246]:
+        - generic [ref=f16e248]:
+          - generic [ref=f16e251]:
+            - generic [ref=f16e253]:
+              - generic "用户名" [ref=f16e255]: "用户名 :"
+              - textbox "请输入用户名" [ref=f16e260]
+            - generic [ref=f16e263]:
+              - generic "真实姓名" [ref=f16e265]: "真实姓名 :"
+              - textbox "请输入真实姓名" [ref=f16e270]
+            - generic [ref=f16e273]:
+              - generic "手机号" [ref=f16e275]: "手机号 :"
+              - textbox "请输入手机号" [ref=f16e280]
+            - generic [ref=f16e283]:
+              - generic "部门" [ref=f16e285]: "部门 :"
+              - generic [ref=f16e290] [cursor=pointer]:
+                - combobox [ref=f16e292]
+                - generic: 请选择部门
+            - generic [ref=f16e294]:
+              - generic "状态" [ref=f16e296]: "状态 :"
+              - generic [ref=f16e301] [cursor=pointer]:
+                - combobox [ref=f16e303]
+                - generic: 请选择状态
+            - generic [ref=f16e309]:
+              - button "search 查询" [ref=f16e311] [cursor=pointer]:
+                - img "search" [ref=f16e312]
+                - generic [ref=f16e315]: 查询
+              - button "reload 重置" [ref=f16e317] [cursor=pointer]:
+                - img "reload" [ref=f16e318]
+                - generic [ref=f16e321]: 重置
+          - generic [ref=f16e322]:
+            - button "plus 新增用户" [ref=f16e328] [cursor=pointer]:
+              - img "plus" [ref=f16e329]
+              - generic [ref=f16e333]: 新增用户
+            - generic [ref=f16e337]:
+              - table [ref=f16e341]:
+                - rowgroup [ref=f16e351]:
+                  - row [ref=f16e352]:
+                    - columnheader "用户名" [ref=f16e353]
+                    - columnheader "真实姓名" [ref=f16e354]
+                    - columnheader "手机号" [ref=f16e355]
+                    - columnheader "部门" [ref=f16e356]
+                    - columnheader "角色" [ref=f16e357]
+                    - columnheader "状态" [ref=f16e358]
+                    - columnheader "创建时间" [ref=f16e359]
+                    - columnheader "操作" [ref=f16e360]
+                - rowgroup [ref=f16e361]:
+                  - row [ref=f16e362]:
+                    - cell "zhangsan" [ref=f16e363]
+                    - cell "张三" [ref=f16e364]
+                    - cell "13800000001" [ref=f16e365]
+                    - cell "研发部" [ref=f16e366]
+                    - cell "超级管理员" [ref=f16e367]
+                    - cell [ref=f16e371]:
+                      - switch [checked] [ref=f16e372] [cursor=pointer]:
+                        - generic [ref=f16e374]:
+                          - generic: 启用
+                          - generic: 禁用
+                    - cell "2026-12-01T10:36:22" [ref=f16e375]
+                    - cell [ref=f16e376]:
+                      - generic [ref=f16e377]:
+                        - button "edit 编辑" [ref=f16e379] [cursor=pointer]:
+                          - img "edit" [ref=f16e380]
+                          - generic [ref=f16e383]: 编辑
+                        - button "key 重置密码" [ref=f16e385] [cursor=pointer]:
+                          - img "key" [ref=f16e386]
+                          - generic [ref=f16e389]: 重置密码
+                        - button "user-switch 分配角色" [ref=f16e391] [cursor=pointer]:
+                          - img "user-switch" [ref=f16e392]
+                          - generic [ref=f16e395]: 分配角色
+                        - button "delete 删除" [ref=f16e397] [cursor=pointer]:
+                          - img "delete" [ref=f16e398]
+                          - generic [ref=f16e401]: 删除
+                  - row [ref=f16e402]:
+                    - cell "lisi" [ref=f16e403]
+                    - cell "李四" [ref=f16e404]
+                    - cell "13800000002" [ref=f16e405]
+                    - cell "前端组" [ref=f16e406]
+                    - cell "本部门数据" [ref=f16e407]
+                    - cell [ref=f16e411]:
+                      - switch [checked] [ref=f16e412] [cursor=pointer]:
+                        - generic [ref=f16e414]:
+                          - generic: 启用
+                          - generic: 禁用
+                    - cell "2026-12-01T10:36:22" [ref=f16e415]
+                    - cell [ref=f16e416]:
+                      - generic [ref=f16e417]:
+                        - button "edit 编辑" [ref=f16e419] [cursor=pointer]:
+                          - img "edit" [ref=f16e420]
+                          - generic [ref=f16e423]: 编辑
+                        - button "key 重置密码" [ref=f16e425] [cursor=pointer]:
+                          - img "key" [ref=f16e426]
+                          - generic [ref=f16e429]: 重置密码
+                        - button "user-switch 分配角色" [ref=f16e431] [cursor=pointer]:
+                          - img "user-switch" [ref=f16e432]
+                          - generic [ref=f16e435]: 分配角色
+                        - button "delete 删除" [ref=f16e437] [cursor=pointer]:
+                          - img "delete" [ref=f16e438]
+                          - generic [ref=f16e441]: 删除
+                  - row [ref=f16e442]:
+                    - cell "wangwu" [ref=f16e443]
+                    - cell "王五" [ref=f16e444]
+                    - cell "13800000003" [ref=f16e445]
+                    - cell "运营部" [ref=f16e446]
+                    - cell "本部门及下级" [ref=f16e447]
+                    - cell [ref=f16e451]:
+                      - switch [checked] [ref=f16e452] [cursor=pointer]:
+                        - generic [ref=f16e454]:
+                          - generic: 启用
+                          - generic: 禁用
+                    - cell "2026-12-01T10:36:22" [ref=f16e455]
+                    - cell [ref=f16e456]:
+                      - generic [ref=f16e457]:
+                        - button "edit 编辑" [ref=f16e459] [cursor=pointer]:
+                          - img "edit" [ref=f16e460]
+                          - generic [ref=f16e463]: 编辑
+                        - button "key 重置密码" [ref=f16e465] [cursor=pointer]:
+                          - img "key" [ref=f16e466]
+                          - generic [ref=f16e469]: 重置密码
+                        - button "user-switch 分配角色" [ref=f16e471] [cursor=pointer]:
+                          - img "user-switch" [ref=f16e472]
+                          - generic [ref=f16e475]: 分配角色
+                        - button "delete 删除" [ref=f16e477] [cursor=pointer]:
+                          - img "delete" [ref=f16e478]
+                          - generic [ref=f16e481]: 删除
+                  - row [ref=f16e482]:
+                    - cell "zhaoliu" [ref=f16e483]
+                    - cell "赵六" [ref=f16e484]
+                    - cell "13800000004" [ref=f16e485]
+                    - cell "市场组" [ref=f16e486]
+                    - cell "仅本人数据" [ref=f16e487]
+                    - cell [ref=f16e491]:
+                      - switch [checked] [ref=f16e492] [cursor=pointer]:
+                        - generic [ref=f16e494]:
+                          - generic: 启用
+                          - generic: 禁用
+                    - cell "2026-12-01T10:36:22" [ref=f16e495]
+                    - cell [ref=f16e496]:
+                      - generic [ref=f16e497]:
+                        - button "edit 编辑" [ref=f16e499] [cursor=pointer]:
+                          - img "edit" [ref=f16e500]
+                          - generic [ref=f16e503]: 编辑
+                        - button "key 重置密码" [ref=f16e505] [cursor=pointer]:
+                          - img "key" [ref=f16e506]
+                          - generic [ref=f16e509]: 重置密码
+                        - button "user-switch 分配角色" [ref=f16e511] [cursor=pointer]:
+                          - img "user-switch" [ref=f16e512]
+                          - generic [ref=f16e515]: 分配角色
+                        - button "delete 删除" [ref=f16e517] [cursor=pointer]:
+                          - img "delete" [ref=f16e518]
+                          - generic [ref=f16e521]: 删除
+                  - row [ref=f16e522]:
+                    - cell "sunqi" [ref=f16e523]
+                    - cell "孙七" [ref=f16e524]
+                    - cell "13800000005" [ref=f16e525]
+                    - cell "财务部" [ref=f16e526]
+                    - cell "自定义部门" [ref=f16e527]
+                    - cell [ref=f16e531]:
+                      - switch [checked] [ref=f16e532] [cursor=pointer]:
+                        - generic [ref=f16e534]:
+                          - generic: 启用
+                          - generic: 禁用
+                    - cell "2026-12-01T10:36:22" [ref=f16e535]
+                    - cell [ref=f16e536]:
+                      - generic [ref=f16e537]:
+                        - button "edit 编辑" [ref=f16e539] [cursor=pointer]:
+                          - img "edit" [ref=f16e540]
+                          - generic [ref=f16e543]: 编辑
+                        - button "key 重置密码" [ref=f16e545] [cursor=pointer]:
+                          - img "key" [ref=f16e546]
+                          - generic [ref=f16e549]: 重置密码
+                        - button "user-switch 分配角色" [ref=f16e551] [cursor=pointer]:
+                          - img "user-switch" [ref=f16e552]
+                          - generic [ref=f16e555]: 分配角色
+                        - button "delete 删除" [ref=f16e557] [cursor=pointer]:
+                          - img "delete" [ref=f16e558]
+                          - generic [ref=f16e561]: 删除
+                  - row [ref=f16e562]:
+                    - cell "taichu" [ref=f16e563]
+                    - cell "太初管理员" [ref=f16e564]
+                    - cell "13800138000" [ref=f16e565]
+                    - cell "总公司" [ref=f16e566]
+                    - cell "超级管理员" [ref=f16e567]
+                    - cell [ref=f16e571]:
+                      - switch [checked] [ref=f16e572] [cursor=pointer]:
+                        - generic [ref=f16e574]:
+                          - generic: 启用
+                          - generic: 禁用
+                    - cell "2026-12-01T10:33:13" [ref=f16e575]
+                    - cell [ref=f16e576]:
+                      - generic [ref=f16e577]:
+                        - button "edit 编辑" [ref=f16e579] [cursor=pointer]:
+                          - img "edit" [ref=f16e580]
+                          - generic [ref=f16e583]: 编辑
+                        - button "key 重置密码" [ref=f16e585] [cursor=pointer]:
+                          - img "key" [ref=f16e586]
+                          - generic [ref=f16e589]: 重置密码
+                        - button "user-switch 分配角色" [ref=f16e591] [cursor=pointer]:
+                          - img "user-switch" [ref=f16e592]
+                          - generic [ref=f16e595]: 分配角色
+                        - button "delete 删除" [ref=f16e597] [cursor=pointer]:
+                          - img "delete" [ref=f16e598]
+                          - generic [ref=f16e601]: 删除
+              - list [ref=f16e602]:
+                - listitem [ref=f16e603]: 共 6 条
+                - listitem "上一页" [ref=f16e604]:
+                  - button [disabled] [ref=f16e605]:
+                    - img "left" [ref=f16e606]
+                - listitem "1" [ref=f16e609] [cursor=pointer]
+                - listitem "下一页" [ref=f16e611]:
+                  - button [disabled] [ref=f16e612]:
+                    - img "right" [ref=f16e613]
+                - listitem [ref=f16e616]:
+                  - generic [ref=f16e618] [cursor=pointer]:
+                    - combobox [ref=f16e620]
+                    - generic [ref=f16e621]: 10 条/页
+  - generic [ref=f16e4]:
+    - generic "Toggle devtools panel" [ref=f16e5] [cursor=pointer]
+    - generic "Toggle Component Inspector" [ref=f16e92] [cursor=pointer]
+  - generic [ref=f16e623]:
+    - img "loading" [ref=f16e624]
+    - text: 加载菜单中...
+  - generic [ref=f16e629]:
+    - generic [ref=f16e631]:
+      - img "check-circle" [ref=f16e632]
+      - generic [ref=f16e636]: 登录成功
+      - generic [ref=f16e637]: 欢迎回来:太初管理员
+    - img "close" [ref=f16e640] [cursor=pointer]

@@ -1,5 +1,6 @@
 package com.taichu.yingjiguanli.modules.sys.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -19,16 +20,16 @@ public class RoleCreateDTO {
     /**
      * 角色名称
      */
-    @NotBlank(message = "角色名称不能为空")
-    @Size(max = 50, message = "角色名称长度不能超过50个字符")
+    @NotBlank(message = "{validation.role-name.not-blank}")
+    @Size(max = 50, message = "{validation.role-name.size}")
     private String roleName;
 
     /**
      * 角色编码
      */
-    @NotBlank(message = "角色编码不能为空")
-    @Size(max = 50, message = "角色编码长度不能超过50个字符")
-    @Pattern(regexp = "^[a-zA-Z][a-zA-Z0-9_]*$", message = "角色编码必须以字母开头，只能包含字母、数字和下划线")
+    @NotBlank(message = "{validation.role-code.not-blank}")
+    @Size(max = 50, message = "{validation.role-code.size}")
+    @Pattern(regexp = "^[a-zA-Z][a-zA-Z0-9_]*$", message = "{validation.role-code.pattern}")
     private String roleCode;
 
     /**
@@ -38,8 +39,9 @@ public class RoleCreateDTO {
     private Integer dataScope = 1;
 
     /**
-     * 排序
+     * 排序 (前端字段名为 orderNum)
      */
+    @JsonProperty("orderNum")
     private Integer sort = 0;
 
     /**
@@ -50,7 +52,7 @@ public class RoleCreateDTO {
     /**
      * 备注
      */
-    @Size(max = 255, message = "备注长度不能超过255个字符")
+    @Size(max = 255, message = "{validation.remark.size}")
     private String remark;
 
     /**

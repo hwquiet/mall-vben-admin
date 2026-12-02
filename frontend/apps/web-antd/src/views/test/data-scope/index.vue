@@ -43,6 +43,7 @@ import {
   type TestDataScopeDTO,
   type DataScopeInfo,
 } from '#/api/test/dataScope';
+import { $t } from '#/locales';
 
 defineOptions({ name: 'DataScopeTest' });
 
@@ -60,13 +61,22 @@ const dataScopeColors: Record<number, string> = {
   5: 'purple',   // 自定义部门
 };
 
+/** 数据权限类型名称 */
+const dataScopeLabels: Record<number, string> = {
+  1: $t('page.test.dataScope.scope1Label'),
+  2: $t('page.test.dataScope.scope2Label'),
+  3: $t('page.test.dataScope.scope3Label'),
+  4: $t('page.test.dataScope.scope4Label'),
+  5: $t('page.test.dataScope.scope5Label'),
+};
+
 /** 数据权限类型描述 */
 const dataScopeDescriptions: Record<number, string> = {
-  1: '全部数据 - 可以查看系统中所有数据',
-  2: '本部门数据 - 只能查看本部门的数据',
-  3: '本部门及下级数据 - 可以查看本部门及所有子部门的数据',
-  4: '仅本人数据 - 只能查看自己创建的数据',
-  5: '自定义部门数据 - 可以查看指定部门的数据',
+  1: $t('page.test.dataScope.scope1Desc'),
+  2: $t('page.test.dataScope.scope2Desc'),
+  3: $t('page.test.dataScope.scope3Desc'),
+  4: $t('page.test.dataScope.scope4Desc'),
+  5: $t('page.test.dataScope.scope5Desc'),
 };
 
 // ============ 搜索相关 ============
@@ -103,33 +113,45 @@ const pagination = reactive<TablePaginationConfig>({
   total: 0,
   showSizeChanger: true,
   showQuickJumper: true,
-  showTotal: (total: number) => `共 ${total} 条`,
+  showTotal: (total: number) => $t('page.sys.common.total', { total }),
 });
 
 /** 表格列配置 */
 const columns: TableColumnsType = [
   { title: 'ID', dataIndex: 'id', width: 80 },
-  { title: '标题', dataIndex: 'title', width: 200 },
-  { title: '内容', dataIndex: 'content', width: 250, ellipsis: true },
+  { title: $t('page.test.dataScope.dataTitle'), dataIndex: 'title', width: 200 },
+  { title: $t('page.test.dataScope.content'), dataIndex: 'content', width: 250, ellipsis: true },
   {
-    title: '所属部门',
+    title: $t('page.test.dataScope.dept'),
     dataIndex: 'deptName',
     width: 120,
     customRender: ({ text, record }) => {
-      return h(Tag, { color: 'blue' }, () => text || `部门ID: ${record.deptId}`);
+      return h(
+        Tag,
+        { color: 'blue' },
+        () =>
+          text ||
+          $t('page.test.dataScope.deptIdLabel', { id: record.deptId }),
+      );
     },
   },
   {
-    title: '创建人',
+    title: $t('page.test.dataScope.creator'),
     dataIndex: 'createByName',
     width: 100,
     customRender: ({ text, record }) => {
-      return h(Tag, { color: 'green' }, () => text || `用户ID: ${record.createBy}`);
+      return h(
+        Tag,
+        { color: 'green' },
+        () =>
+          text ||
+          $t('page.test.dataScope.userIdLabel', { id: record.createBy }),
+      );
     },
   },
-  { title: '创建时间', dataIndex: 'createTime', width: 180 },
+  { title: $t('page.sys.common.createdAt'), dataIndex: 'createTime', width: 180 },
   {
-    title: '操作',
+    title: $t('page.sys.common.operation'),
     key: 'action',
     width: 150,
     fixed: 'right',
@@ -150,7 +172,7 @@ async function loadData() {
     pagination.total = result.total;
     dataScopeInfo.value = result.dataScope;
   } catch (error: any) {
-    message.error(error.message || '加载数据失败');
+    message.error(error.message || $t('page.test.dataScope.loadFailed'));
   } finally {
     loading.value = false;
   }
@@ -169,7 +191,11 @@ function handleTableChange(pag: TablePaginationConfig) {
 const modalVisible = ref(false);
 
 /** 弹窗标题 */
-const modalTitle = computed(() => (editingId.value ? '编辑数据' : '新增数据'));
+const modalTitle = computed(() =>
+  editingId.value
+    ? $t('page.test.dataScope.editTitle')
+    : $t('page.test.dataScope.addTitle'),
+);
 
 /** 编辑中的ID */
 const editingId = ref<number | null>(null);
@@ -202,7 +228,7 @@ function handleEdit(record: TestDataScopeRecord) {
 /** 提交表单 */
 async function handleSubmit() {
   if (!formData.title.trim()) {
-    message.warning('请输入标题');
+    message.warning($t('page.test.dataScope.pleaseInputTitle'));
     return;
   }
 
@@ -210,15 +236,15 @@ async function handleSubmit() {
   try {
     if (editingId.value) {
       await updateTestDataScope(editingId.value, formData);
-      message.success('更新成功');
+      message.success($t('page.test.dataScope.updated'));
     } else {
       await createTestDataScope(formData);
-      message.success('创建成功');
+      message.success($t('page.test.dataScope.created'));
     }
     modalVisible.value = false;
     loadData();
   } catch (error: any) {
-    message.error(error.message || '操作失败');
+    message.error(error.message || $t('page.test.dataScope.operationFailed'));
   } finally {
     submitting.value = false;
   }
@@ -228,10 +254,10 @@ async function handleSubmit() {
 async function handleDelete(record: TestDataScopeRecord) {
   try {
     await deleteTestDataScope(record.id);
-    message.success('删除成功');
+    message.success($t('page.sys.common.deleteSuccess'));
     loadData();
   } catch (error: any) {
-    message.error(error.message || '删除失败');
+    message.error(error.message || $t('page.test.dataScope.deleteFailed'));
   }
 }
 
@@ -245,7 +271,11 @@ onMounted(() => {
 <template>
   <div class="p-4">
     <!-- 数据权限信息展示 -->
-    <Card class="mb-4" title="当前用户数据权限" :bordered="false">
+    <Card
+      class="mb-4"
+      :title="$t('page.test.dataScope.currentUserScope')"
+      :bordered="false"
+    >
       <template #extra>
         <InfoCircleOutlined class="text-blue-500" />
       </template>
@@ -256,7 +286,7 @@ onMounted(() => {
         class="mb-4"
       >
         <template #message>
-          <span class="font-bold">{{ dataScopeInfo.desc }}</span>
+          <span class="font-bold">{{ dataScopeLabels[dataScopeInfo.type] }}</span>
         </template>
         <template #description>
           {{ dataScopeDescriptions[dataScopeInfo.type] }}
@@ -264,24 +294,24 @@ onMounted(() => {
       </Alert>
 
       <Descriptions v-if="dataScopeInfo" :column="4" bordered size="small">
-        <DescriptionsItem label="权限类型">
+        <DescriptionsItem :label="$t('page.test.dataScope.permissionType')">
           <Tag :color="dataScopeColors[dataScopeInfo.type]">
-            {{ dataScopeInfo.desc }}
+            {{ dataScopeLabels[dataScopeInfo.type] }}
           </Tag>
         </DescriptionsItem>
-        <DescriptionsItem label="用户ID">
+        <DescriptionsItem :label="$t('page.test.dataScope.userId')">
           {{ dataScopeInfo.userId }}
         </DescriptionsItem>
-        <DescriptionsItem label="部门ID">
-          {{ dataScopeInfo.deptId || '无' }}
+        <DescriptionsItem :label="$t('page.test.dataScope.deptId')">
+          {{ dataScopeInfo.deptId || $t('page.test.dataScope.none') }}
         </DescriptionsItem>
-        <DescriptionsItem label="自定义部门">
+        <DescriptionsItem :label="$t('page.test.dataScope.customDept')">
           <template v-if="dataScopeInfo.customDeptIds?.length">
             <Tag v-for="id in dataScopeInfo.customDeptIds" :key="id" color="purple">
               {{ id }}
             </Tag>
           </template>
-          <span v-else class="text-gray-400">无</span>
+          <span v-else class="text-gray-400">{{ $t('page.test.dataScope.none') }}</span>
         </DescriptionsItem>
       </Descriptions>
     </Card>
@@ -289,10 +319,10 @@ onMounted(() => {
     <!-- 搜索和操作 -->
     <Card class="mb-4" :bordered="false">
       <Form layout="inline" class="mb-4">
-        <FormItem label="标题">
+        <FormItem :label="$t('page.test.dataScope.dataTitle')">
           <Input
             v-model:value="searchForm.title"
-            placeholder="请输入标题关键词"
+            :placeholder="$t('page.test.dataScope.titleKeywordPlaceholder')"
             allow-clear
             style="width: 200px"
             @press-enter="handleSearch"
@@ -302,15 +332,19 @@ onMounted(() => {
           <Space>
             <Button type="primary" @click="handleSearch">
               <template #icon><SearchOutlined /></template>
-              搜索
+              {{ $t('page.test.dataScope.search') }}
             </Button>
             <Button @click="handleResetSearch">
               <template #icon><ReloadOutlined /></template>
-              重置
+              {{ $t('page.test.dataScope.reset') }}
             </Button>
-            <Button type="primary" @click="handleAdd">
+            <Button
+              v-access:code="'test:dataScope:add'"
+              type="primary"
+              @click="handleAdd"
+            >
               <template #icon><PlusOutlined /></template>
-              新增
+              {{ $t('page.test.dataScope.add') }}
             </Button>
           </Space>
         </FormItem>
@@ -329,19 +363,29 @@ onMounted(() => {
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'action'">
             <Space>
-              <Button type="link" size="small" @click="handleEdit(record)">
+              <Button
+                v-access:code="'test:dataScope:edit'"
+                type="link"
+                size="small"
+                @click="handleEdit(record)"
+              >
                 <template #icon><EditOutlined /></template>
-                编辑
+                {{ $t('page.test.dataScope.edit') }}
               </Button>
               <Popconfirm
-                title="确定要删除此数据吗？"
-                ok-text="确定"
-                cancel-text="取消"
+                :title="$t('page.test.dataScope.deleteConfirm')"
+                :ok-text="$t('page.test.dataScope.confirm')"
+                :cancel-text="$t('page.test.dataScope.cancel')"
                 @confirm="handleDelete(record)"
               >
-                <Button type="link" danger size="small">
+                <Button
+                  v-access:code="'test:dataScope:delete'"
+                  type="link"
+                  danger
+                  size="small"
+                >
                   <template #icon><DeleteOutlined /></template>
-                  删除
+                  {{ $t('page.test.dataScope.delete') }}
                 </Button>
               </Popconfirm>
             </Space>
@@ -358,18 +402,18 @@ onMounted(() => {
       @ok="handleSubmit"
     >
       <Form layout="vertical" class="mt-4">
-        <FormItem label="标题" required>
+        <FormItem :label="$t('page.test.dataScope.dataTitle')" required>
           <Input
             v-model:value="formData.title"
-            placeholder="请输入标题"
+            :placeholder="$t('page.test.dataScope.pleaseInputTitle')"
             :maxlength="100"
             show-count
           />
         </FormItem>
-        <FormItem label="内容">
+        <FormItem :label="$t('page.test.dataScope.content')">
           <Textarea
             v-model:value="formData.content"
-            placeholder="请输入内容"
+            :placeholder="$t('page.test.dataScope.pleaseInputContent')"
             :rows="4"
             :maxlength="500"
             show-count
@@ -379,31 +423,31 @@ onMounted(() => {
     </Modal>
 
     <!-- 测试说明 -->
-    <Card title="测试说明" :bordered="false">
+    <Card :title="$t('page.test.dataScope.noteTitle')" :bordered="false">
       <Alert type="warning" show-icon class="mb-4">
-        <template #message>测试账号信息</template>
+        <template #message>{{ $t('page.test.dataScope.testAccountInfo') }}</template>
         <template #description>
           <div class="mt-2">
-            <p><strong>所有测试账号密码: test123</strong></p>
+            <p><strong>{{ $t('page.test.dataScope.testPassword') }}</strong></p>
             <ul class="list-disc list-inside mt-2 space-y-1">
-              <li><strong>张三 (zhangsan)</strong> - 全部数据权限 - 可看所有数据</li>
-              <li><strong>李四 (lisi)</strong> - 本部门数据权限 - 只能看前端组数据</li>
-              <li><strong>王五 (wangwu)</strong> - 本部门及下级权限 - 可看运营部及市场组、客服组数据</li>
-              <li><strong>赵六 (zhaoliu)</strong> - 仅本人数据权限 - 只能看自己创建的数据</li>
-              <li><strong>孙七 (sunqi)</strong> - 自定义部门权限 - 可看研发部和财务部数据</li>
+              <li>{{ $t('page.test.dataScope.testAccount1') }}</li>
+              <li>{{ $t('page.test.dataScope.testAccount2') }}</li>
+              <li>{{ $t('page.test.dataScope.testAccount3') }}</li>
+              <li>{{ $t('page.test.dataScope.testAccount4') }}</li>
+              <li>{{ $t('page.test.dataScope.testAccount5') }}</li>
             </ul>
           </div>
         </template>
       </Alert>
 
       <Descriptions bordered size="small" :column="1">
-        <DescriptionsItem label="测试步骤">
+        <DescriptionsItem :label="$t('page.test.dataScope.testSteps')">
           <ol class="list-decimal list-inside space-y-1">
-            <li>使用不同测试账号登录系统</li>
-            <li>访问本页面，观察上方显示的数据权限类型</li>
-            <li>查看表格中的数据，验证是否符合权限范围</li>
-            <li>尝试新增数据，观察数据的部门和创建人自动设置</li>
-            <li>尝试编辑/删除数据，验证是否只能操作权限范围内的数据</li>
+            <li>{{ $t('page.test.dataScope.step1') }}</li>
+            <li>{{ $t('page.test.dataScope.step2') }}</li>
+            <li>{{ $t('page.test.dataScope.step3') }}</li>
+            <li>{{ $t('page.test.dataScope.step4') }}</li>
+            <li>{{ $t('page.test.dataScope.step5') }}</li>
           </ol>
         </DescriptionsItem>
       </Descriptions>

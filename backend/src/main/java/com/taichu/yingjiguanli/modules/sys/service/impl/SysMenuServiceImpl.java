@@ -1,6 +1,7 @@
 package com.taichu.yingjiguanli.modules.sys.service.impl;
 
 import com.taichu.yingjiguanli.common.BusinessException;
+import com.taichu.yingjiguanli.common.i18n.I18nService;
 import com.taichu.yingjiguanli.modules.sys.dto.MenuCreateDTO;
 import com.taichu.yingjiguanli.modules.sys.dto.MenuUpdateDTO;
 import com.taichu.yingjiguanli.modules.sys.entity.SysMenu;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 public class SysMenuServiceImpl implements SysMenuService {
 
     private final SysMenuRepository menuRepository;
+    private final I18nService i18nService;
 
     @Override
     @Transactional
@@ -50,7 +52,7 @@ public class SysMenuServiceImpl implements SysMenuService {
         // 验证父菜单
         if (menu.getParentId() != 0) {
             menuRepository.findById(menu.getParentId())
-                    .orElseThrow(() -> new BusinessException(404, "父菜单不存在"));
+                    .orElseThrow(() -> new BusinessException(404, "error.menu.parent-not-found"));
         }
 
         // 保存菜单
@@ -67,18 +69,18 @@ public class SysMenuServiceImpl implements SysMenuService {
 
         // 查找菜单
         SysMenu menu = menuRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "菜单不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.menu.not-found"));
 
         // 更新属性
         if (dto.getParentId() != null) {
             // 验证不能将自己设为父菜单
             if (dto.getParentId().equals(id)) {
-                throw new BusinessException("不能将自己设为父菜单");
+                throw new BusinessException("error.menu.parent-self");
             }
             // 验证父菜单存在
             if (dto.getParentId() != 0) {
                 menuRepository.findById(dto.getParentId())
-                        .orElseThrow(() -> new BusinessException(404, "父菜单不存在"));
+                        .orElseThrow(() -> new BusinessException(404, "error.menu.parent-not-found"));
             }
             menu.setParentId(dto.getParentId());
         }
@@ -124,7 +126,7 @@ public class SysMenuServiceImpl implements SysMenuService {
 
         // 检查菜单是否存在
         SysMenu menu = menuRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "菜单不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.menu.not-found"));
 
         // 级联删除子菜单
         deleteChildrenRecursive(id);
@@ -152,18 +154,19 @@ public class SysMenuServiceImpl implements SysMenuService {
 
     @Override
     public Optional<MenuVO> findById(Long id) {
-        return menuRepository.findById(id).map(this::convertToVO);
+        return menuRepository.findById(id).map(menu -> {
+            MenuVO vo = convertToVO(menu);
+            vo.setMenuName(i18nService.translate(
+                    I18nService.RESOURCE_MENU, menu.getId(),
+                    I18nService.FIELD_MENU_NAME, menu.getMenuName()));
+            return vo;
+        });
     }
 
     @Override
     public List<MenuVO> findTree() {
-        // 查询所有菜单
-        List<SysMenu> allMenus = menuRepository.findAllOrderBySort();
-
-        // 转换为 VO
-        List<MenuVO> allVOs = allMenus.stream()
-                .map(this::convertToVO)
-                .collect(Collectors.toList());
+        // 查询所有菜单，并转换为当前语言的 VO
+        List<MenuVO> allVOs = convertToLocalizedVOs(menuRepository.findAllOrderBySort());
 
         // 构建树形结构
         return buildTree(allVOs, 0L);
@@ -171,10 +174,7 @@ public class SysMenuServiceImpl implements SysMenuService {
 
     @Override
     public List<MenuVO> findAll() {
-        List<SysMenu> allMenus = menuRepository.findAllOrderBySort();
-        return allMenus.stream()
-                .map(this::convertToVO)
-                .collect(Collectors.toList());
+        return convertToLocalizedVOs(menuRepository.findAllOrderBySort());
     }
 
     @Override
@@ -184,16 +184,34 @@ public class SysMenuServiceImpl implements SysMenuService {
 
     @Override
     public List<MenuVO> findUserMenuTree(Long userId) {
-        // 查询用户拥有的菜单 (不含按钮)
-        List<SysMenu> userMenus = menuRepository.findMenusByUserId(userId);
-
-        // 转换为 VO
-        List<MenuVO> allVOs = userMenus.stream()
-                .map(this::convertToVO)
-                .collect(Collectors.toList());
+        // 查询用户拥有的菜单 (不含按钮)，并转换为当前语言的 VO
+        List<MenuVO> allVOs = convertToLocalizedVOs(menuRepository.findMenusByUserId(userId));
 
         // 构建树形结构
         return buildTree(allVOs, 0L);
+    }
+
+    /**
+     * 将菜单实体转换为带当前语言名称的 VO 列表
+     *
+     * <p>批量查询翻译，避免逐条查询造成 N+1 问题；无翻译时使用原字段兜底。</p>
+     *
+     * @param menus 菜单实体列表
+     * @return 菜单视图对象列表
+     */
+    private List<MenuVO> convertToLocalizedVOs(List<SysMenu> menus) {
+        Map<Long, String> translations = i18nService.getTranslations(
+                I18nService.RESOURCE_MENU,
+                I18nService.FIELD_MENU_NAME,
+                menus.stream().map(SysMenu::getId).collect(Collectors.toList()));
+
+        return menus.stream()
+                .map(menu -> {
+                    MenuVO vo = convertToVO(menu);
+                    vo.setMenuName(translations.getOrDefault(menu.getId(), menu.getMenuName()));
+                    return vo;
+                })
+                .collect(Collectors.toList());
     }
 
     /**

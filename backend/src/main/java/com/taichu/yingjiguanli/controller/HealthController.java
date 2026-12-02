@@ -33,7 +33,7 @@ public class HealthController {
         Map<String, Object> data = new HashMap<>();
         data.put("status", "UP");
         data.put("timestamp", LocalDateTime.now().toString());
-        data.put("service", "yingjiguanli");
+        data.put("service", "manager");
         data.put("version", "1.0.0");
         return ApiResponse.success(data);
     }
@@ -46,6 +46,6 @@ public class HealthController {
     @GetMapping("/")
     @Operation(summary = "首页", description = "API 首页")
     public ApiResponse<String> index() {
-        return ApiResponse.success("欢迎使用应急管理系统 API");
+        return ApiResponse.success("欢迎使用管理系统 API");
     }
 }

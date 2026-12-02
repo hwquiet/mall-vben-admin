@@ -1,0 +1,298 @@
+- generic [active] [ref=e10]:
+  - generic [ref=e102]:
+    - complementary [ref=e103]:
+      - generic [ref=e104] [cursor=pointer]
+      - link "管理系统管理系统 管理系统管理系统" [ref=e109] [cursor=pointer]:
+        - /url: javascript:void 0
+        - img "管理系统管理系统" [ref=e112]
+        - generic [ref=e113]: 管理系统管理系统
+      - menu [ref=e116]:
+        - listitem [ref=e117]:
+          - generic [ref=e118] [cursor=pointer]: 系统管理
+          - list [ref=e123]:
+            - menuitem "用户管理" [ref=e124] [cursor=pointer]
+            - menuitem "角色管理" [ref=e128] [cursor=pointer]
+            - menuitem "菜单管理" [ref=e132] [cursor=pointer]
+            - menuitem "部门管理" [ref=e136] [cursor=pointer]
+        - listitem [ref=e140]:
+          - generic [ref=e141] [cursor=pointer]: 权限测试
+      - generic [ref=e147] [cursor=pointer]
+    - generic [ref=e151]:
+      - generic [ref=e152]:
+        - banner [ref=e153]:
+          - button [ref=e154] [cursor=pointer]
+          - button [ref=e156] [cursor=pointer]
+          - generic [ref=e161]:
+            - generic [ref=e163] [cursor=pointer]:
+              - generic [ref=e167]: 搜索
+              - generic [ref=e168]: Ctrl K
+            - button [ref=e171] [cursor=pointer]
+            - button "light" [ref=e176] [cursor=pointer]
+            - button [ref=e185] [cursor=pointer]
+            - button [ref=e191] [cursor=pointer]
+            - button [ref=e193] [cursor=pointer]
+            - button [ref=e199] [cursor=pointer]:
+              - button [ref=e201]
+            - button "理员" [ref=e206] [cursor=pointer]
+        - generic [ref=e213]:
+          - generic [ref=e214]: 用户管理
+          - generic [ref=e231]:
+            - button [ref=e232] [cursor=pointer]
+            - generic [ref=e236] [cursor=pointer]
+      - main [ref=e243]:
+        - generic [ref=e245]:
+          - generic [ref=e248]:
+            - generic [ref=e250]:
+              - generic "用户名" [ref=e252]: "用户名 :"
+              - textbox "请输入用户名" [ref=e257]
+            - generic [ref=e260]:
+              - generic "真实姓名" [ref=e262]: "真实姓名 :"
+              - textbox "请输入真实姓名" [ref=e267]
+            - generic [ref=e270]:
+              - generic "手机号" [ref=e272]: "手机号 :"
+              - textbox "请输入手机号" [ref=e277]
+            - generic [ref=e280]:
+              - generic "部门" [ref=e282]: "部门 :"
+              - generic [ref=e287] [cursor=pointer]:
+                - combobox [ref=e289]
+                - generic: 请选择部门
+            - generic [ref=e291]:
+              - generic "状态" [ref=e293]: "状态 :"
+              - generic [ref=e298] [cursor=pointer]:
+                - combobox [ref=e300]
+                - generic: 请选择状态
+            - generic [ref=e306]:
+              - button "search 查询" [ref=e308] [cursor=pointer]:
+                - img "search" [ref=e309]
+                - generic [ref=e312]: 查询
+              - button "reload 重置" [ref=e314] [cursor=pointer]:
+                - img "reload" [ref=e315]
+                - generic [ref=e318]: 重置
+          - generic [ref=e319]:
+            - button "plus 新增用户" [ref=e325] [cursor=pointer]:
+              - img "plus" [ref=e326]
+              - generic [ref=e330]: 新增用户
+            - generic [ref=e333]:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - table:
+                        - rowgroup:
+                          - row "用户名 真实姓名 手机号 部门 角色 状态 创建时间 操作":
+                            - columnheader "用户名"
+                            - columnheader "真实姓名"
+                            - columnheader "手机号"
+                            - columnheader "部门"
+                            - columnheader "角色"
+                            - columnheader "状态"
+                            - columnheader "创建时间"
+                            - columnheader "操作"
+                        - rowgroup:
+                          - row "zhangsan 张三 13800000001 研发部 超级管理员 启用 禁用 2026-12-01T10:36:22 edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                            - cell "zhangsan"
+                            - cell "张三"
+                            - cell "13800000001"
+                            - cell "研发部"
+                            - cell "超级管理员"
+                            - cell "启用 禁用":
+                              - switch "启用 禁用" [checked]:
+                                - generic:
+                                  - generic: 启用
+                                  - generic: 禁用
+                            - cell "2026-12-01T10:36:22"
+                            - cell "edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                              - generic:
+                                - generic:
+                                  - button "edit 编辑":
+                                    - img "edit"
+                                    - generic: 编辑
+                                - generic:
+                                  - button "key 重置密码":
+                                    - img "key"
+                                    - generic: 重置密码
+                                - generic:
+                                  - button "user-switch 分配角色":
+                                    - img "user-switch"
+                                    - generic: 分配角色
+                                - generic:
+                                  - button "delete 删除":
+                                    - img "delete"
+                                    - generic: 删除
+                          - row "lisi 李四 13800000002 前端组 本部门数据 启用 禁用 2026-12-01T10:36:22 edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                            - cell "lisi"
+                            - cell "李四"
+                            - cell "13800000002"
+                            - cell "前端组"
+                            - cell "本部门数据"
+                            - cell "启用 禁用":
+                              - switch "启用 禁用" [checked]:
+                                - generic:
+                                  - generic: 启用
+                                  - generic: 禁用
+                            - cell "2026-12-01T10:36:22"
+                            - cell "edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                              - generic:
+                                - generic:
+                                  - button "edit 编辑":
+                                    - img "edit"
+                                    - generic: 编辑
+                                - generic:
+                                  - button "key 重置密码":
+                                    - img "key"
+                                    - generic: 重置密码
+                                - generic:
+                                  - button "user-switch 分配角色":
+                                    - img "user-switch"
+                                    - generic: 分配角色
+                                - generic:
+                                  - button "delete 删除":
+                                    - img "delete"
+                                    - generic: 删除
+                          - row "wangwu 王五 13800000003 运营部 本部门及下级 启用 禁用 2026-12-01T10:36:22 edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                            - cell "wangwu"
+                            - cell "王五"
+                            - cell "13800000003"
+                            - cell "运营部"
+                            - cell "本部门及下级"
+                            - cell "启用 禁用":
+                              - switch "启用 禁用" [checked]:
+                                - generic:
+                                  - generic: 启用
+                                  - generic: 禁用
+                            - cell "2026-12-01T10:36:22"
+                            - cell "edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                              - generic:
+                                - generic:
+                                  - button "edit 编辑":
+                                    - img "edit"
+                                    - generic: 编辑
+                                - generic:
+                                  - button "key 重置密码":
+                                    - img "key"
+                                    - generic: 重置密码
+                                - generic:
+                                  - button "user-switch 分配角色":
+                                    - img "user-switch"
+                                    - generic: 分配角色
+                                - generic:
+                                  - button "delete 删除":
+                                    - img "delete"
+                                    - generic: 删除
+                          - row "zhaoliu 赵六 13800000004 市场组 仅本人数据 启用 禁用 2026-12-01T10:36:22 edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                            - cell "zhaoliu"
+                            - cell "赵六"
+                            - cell "13800000004"
+                            - cell "市场组"
+                            - cell "仅本人数据"
+                            - cell "启用 禁用":
+                              - switch "启用 禁用" [checked]:
+                                - generic:
+                                  - generic: 启用
+                                  - generic: 禁用
+                            - cell "2026-12-01T10:36:22"
+                            - cell "edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                              - generic:
+                                - generic:
+                                  - button "edit 编辑":
+                                    - img "edit"
+                                    - generic: 编辑
+                                - generic:
+                                  - button "key 重置密码":
+                                    - img "key"
+                                    - generic: 重置密码
+                                - generic:
+                                  - button "user-switch 分配角色":
+                                    - img "user-switch"
+                                    - generic: 分配角色
+                                - generic:
+                                  - button "delete 删除":
+                                    - img "delete"
+                                    - generic: 删除
+                          - row "sunqi 孙七 13800000005 财务部 自定义部门 启用 禁用 2026-12-01T10:36:22 edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                            - cell "sunqi"
+                            - cell "孙七"
+                            - cell "13800000005"
+                            - cell "财务部"
+                            - cell "自定义部门"
+                            - cell "启用 禁用":
+                              - switch "启用 禁用" [checked]:
+                                - generic:
+                                  - generic: 启用
+                                  - generic: 禁用
+                            - cell "2026-12-01T10:36:22"
+                            - cell "edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                              - generic:
+                                - generic:
+                                  - button "edit 编辑":
+                                    - img "edit"
+                                    - generic: 编辑
+                                - generic:
+                                  - button "key 重置密码":
+                                    - img "key"
+                                    - generic: 重置密码
+                                - generic:
+                                  - button "user-switch 分配角色":
+                                    - img "user-switch"
+                                    - generic: 分配角色
+                                - generic:
+                                  - button "delete 删除":
+                                    - img "delete"
+                                    - generic: 删除
+                          - row "taichu 太初管理员 13800138000 总公司 超级管理员 启用 禁用 2026-12-01T10:33:13 edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                            - cell "taichu"
+                            - cell "太初管理员"
+                            - cell "13800138000"
+                            - cell "总公司"
+                            - cell "超级管理员"
+                            - cell "启用 禁用":
+                              - switch "启用 禁用" [checked]:
+                                - generic:
+                                  - generic: 启用
+                                  - generic: 禁用
+                            - cell "2026-12-01T10:33:13"
+                            - cell "edit 编辑 key 重置密码 user-switch 分配角色 delete 删除":
+                              - generic:
+                                - generic:
+                                  - button "edit 编辑":
+                                    - img "edit"
+                                    - generic: 编辑
+                                - generic:
+                                  - button "key 重置密码":
+                                    - img "key"
+                                    - generic: 重置密码
+                                - generic:
+                                  - button "user-switch 分配角色":
+                                    - img "user-switch"
+                                    - generic: 分配角色
+                                - generic:
+                                  - button "delete 删除":
+                                    - img "delete"
+                                    - generic: 删除
+                - list:
+                  - listitem: 共 6 条
+                  - listitem "上一页":
+                    - button "left" [disabled]:
+                      - img "left"
+                  - listitem "1"
+                  - listitem "下一页":
+                    - button "right" [disabled]:
+                      - img "right"
+                  - listitem:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - combobox
+                        - generic: 10 条/页
+  - generic [ref=e4]:
+    - generic "Toggle devtools panel" [ref=e5] [cursor=pointer]
+    - generic "Toggle Component Inspector" [ref=e92] [cursor=pointer]
+  - generic [ref=e341]:
+    - img "loading" [ref=e342]
+    - text: 加载菜单中...
+  - generic [ref=e347]:
+    - generic [ref=e349]:
+      - img "check-circle" [ref=e350]
+      - generic [ref=e354]: 登录成功
+      - generic [ref=e355]: 欢迎回来:太初管理员
+    - img "close" [ref=e358] [cursor=pointer]

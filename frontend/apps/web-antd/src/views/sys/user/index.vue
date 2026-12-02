@@ -34,6 +34,7 @@ import {
   KeyOutlined,
   UserSwitchOutlined,
 } from '@ant-design/icons-vue';
+import { useAccess } from '@vben/access';
 import type { TableColumnsType, TablePaginationConfig } from 'ant-design-vue';
 import {
   getUserList,
@@ -50,8 +51,12 @@ import {
 } from '#/api/sys/user';
 import { getDeptTree, type DeptRecord } from '#/api/sys/dept';
 import { getAllRoles, type RoleRecord } from '#/api/sys/role';
+import { $t } from '#/locales';
 
 defineOptions({ name: 'UserList' });
+
+/** 权限判断 */
+const { hasAccessByCodes } = useAccess();
 
 // ============ 搜索相关 ============
 
@@ -95,17 +100,17 @@ const pagination = reactive<TablePaginationConfig>({
   total: 0,
   showSizeChanger: true,
   showQuickJumper: true,
-  showTotal: (total: number) => `共 ${total} 条`,
+  showTotal: (total: number) => $t('page.sys.common.total', { total }),
 });
 
 /** 表格列配置 */
 const columns: TableColumnsType = [
-  { title: '用户名', dataIndex: 'username', width: 120 },
-  { title: '真实姓名', dataIndex: 'realName', width: 100 },
-  { title: '手机号', dataIndex: 'phone', width: 130 },
-  { title: '部门', dataIndex: 'deptName', width: 120 },
+  { title: $t('page.sys.user.username'), dataIndex: 'username', width: 120 },
+  { title: $t('page.sys.user.realName'), dataIndex: 'realName', width: 100 },
+  { title: $t('page.sys.user.phone'), dataIndex: 'phone', width: 130 },
+  { title: $t('page.sys.user.dept'), dataIndex: 'deptName', width: 120 },
   {
-    title: '角色',
+    title: $t('page.sys.user.role'),
     dataIndex: 'roles',
     width: 200,
     customRender: ({ record }) => {
@@ -120,22 +125,33 @@ const columns: TableColumnsType = [
     },
   },
   {
-    title: '状态',
+    title: $t('page.sys.common.status'),
     dataIndex: 'status',
     width: 100,
     customRender: ({ record }) => {
+      // 无编辑权限时不显示状态开关，仅展示状态标签
+      if (!hasAccessByCodes(['sys:user:edit'])) {
+        return h(
+          Tag,
+          { color: record.status === 1 ? 'success' : 'error' },
+          () =>
+            record.status === 1
+              ? $t('page.sys.common.enabled')
+              : $t('page.sys.common.disabled'),
+        );
+      }
       return h(Switch, {
         checked: record.status === 1,
-        checkedChildren: '启用',
-        unCheckedChildren: '禁用',
+        checkedChildren: $t('page.sys.common.enabled'),
+        unCheckedChildren: $t('page.sys.common.disabled'),
         loading: statusLoading.value[record.id],
         onChange: () => handleStatusChange(record),
       });
     },
   },
-  { title: '创建时间', dataIndex: 'createdAt', width: 180 },
+  { title: $t('page.sys.common.createdAt'), dataIndex: 'createdAt', width: 180 },
   {
-    title: '操作',
+    title: $t('page.sys.common.operation'),
     key: 'action',
     width: 220,
     fixed: 'right',
@@ -177,7 +193,11 @@ async function handleStatusChange(record: UserRecord) {
   try {
     await updateUserStatus(record.id, newStatus);
     record.status = newStatus;
-    message.success(newStatus === 1 ? '用户已启用' : '用户已禁用');
+    message.success(
+      newStatus === 1
+        ? $t('page.sys.user.statusEnabled')
+        : $t('page.sys.user.statusDisabled'),
+    );
   } catch (error) {
     console.error('更新状态失败:', error);
   } finally {
@@ -189,7 +209,7 @@ async function handleStatusChange(record: UserRecord) {
 async function handleDelete(id: number) {
   try {
     await deleteUser(id);
-    message.success('删除成功');
+    message.success($t('page.sys.common.deleteSuccess'));
     loadData();
   } catch (error) {
     console.error('删除用户失败:', error);
@@ -290,7 +310,7 @@ async function handleFormSubmit() {
   try {
     if (formMode.value === 'create') {
       await createUser(formData);
-      message.success('用户创建成功');
+      message.success($t('page.sys.user.created'));
     } else {
       const updateData: UserUpdateParams = {
         realName: formData.realName,
@@ -302,7 +322,7 @@ async function handleFormSubmit() {
         roleIds: formData.roleIds,
       };
       await updateUser(editingId.value!, updateData);
-      message.success('用户更新成功');
+      message.success($t('page.sys.user.updated'));
     }
     formVisible.value = false;
     loadData();
@@ -341,13 +361,13 @@ function handleResetPwd(record: UserRecord) {
 /** 提交重置密码 */
 async function handleResetPwdSubmit() {
   if (!newPassword.value) {
-    message.warning('请输入新密码');
+    message.warning($t('page.sys.user.pleaseInputNewPassword'));
     return;
   }
   resetPwdSubmitting.value = true;
   try {
     await resetUserPassword(resetPwdUserId.value!, newPassword.value);
-    message.success('密码重置成功');
+    message.success($t('page.sys.user.passwordReset'));
     resetPwdVisible.value = false;
   } catch (error) {
     console.error('重置密码失败:', error);
@@ -386,7 +406,7 @@ async function handleAssignRoleSubmit() {
   assignRoleSubmitting.value = true;
   try {
     await assignUserRoles(assignRoleUserId.value!, selectedRoleIds.value);
-    message.success('角色分配成功');
+    message.success($t('page.sys.user.roleAssigned'));
     assignRoleVisible.value = false;
     loadData();
   } catch (error) {
@@ -410,60 +430,60 @@ onMounted(() => {
     <!-- 搜索区域 -->
     <Card class="mb-4">
       <Form layout="inline" :model="searchForm">
-        <FormItem label="用户名">
+        <FormItem :label="$t('page.sys.user.username')">
           <Input
             v-model:value="searchForm.username"
-            placeholder="请输入用户名"
+            :placeholder="$t('page.sys.user.pleaseInputUsername')"
             allow-clear
             @pressEnter="handleSearch"
           />
         </FormItem>
-        <FormItem label="真实姓名">
+        <FormItem :label="$t('page.sys.user.realName')">
           <Input
             v-model:value="searchForm.realName"
-            placeholder="请输入真实姓名"
+            :placeholder="$t('page.sys.user.pleaseInputRealName')"
             allow-clear
             @pressEnter="handleSearch"
           />
         </FormItem>
-        <FormItem label="手机号">
+        <FormItem :label="$t('page.sys.user.phone')">
           <Input
             v-model:value="searchForm.phone"
-            placeholder="请输入手机号"
+            :placeholder="$t('page.sys.user.pleaseInputPhone')"
             allow-clear
             @pressEnter="handleSearch"
           />
         </FormItem>
-        <FormItem label="部门">
+        <FormItem :label="$t('page.sys.user.dept')">
           <TreeSelect
             v-model:value="searchForm.deptId"
             :tree-data="deptTree"
             :field-names="{ label: 'deptName', value: 'id', children: 'children' }"
-            placeholder="请选择部门"
+            :placeholder="$t('page.sys.user.pleaseSelectDept')"
             allow-clear
             style="width: 180px"
           />
         </FormItem>
-        <FormItem label="状态">
+        <FormItem :label="$t('page.sys.common.status')">
           <Select
             v-model:value="searchForm.status"
-            placeholder="请选择状态"
+            :placeholder="$t('page.sys.user.pleaseSelectStatus')"
             allow-clear
             style="width: 120px"
           >
-            <SelectOption :value="1">启用</SelectOption>
-            <SelectOption :value="0">禁用</SelectOption>
+            <SelectOption :value="1">{{ $t('page.sys.common.enabled') }}</SelectOption>
+            <SelectOption :value="0">{{ $t('page.sys.common.disabled') }}</SelectOption>
           </Select>
         </FormItem>
         <FormItem>
           <Space>
             <Button type="primary" @click="handleSearch">
               <SearchOutlined />
-              查询
+              {{ $t('page.sys.common.search') }}
             </Button>
             <Button @click="handleResetSearch">
               <ReloadOutlined />
-              重置
+              {{ $t('page.sys.common.reset') }}
             </Button>
           </Space>
         </FormItem>
@@ -474,9 +494,13 @@ onMounted(() => {
     <Card>
       <template #title>
         <Space>
-          <Button type="primary" @click="handleCreate">
+          <Button
+            v-access:code="'sys:user:add'"
+            type="primary"
+            @click="handleCreate"
+          >
             <PlusOutlined />
-            新增用户
+            {{ $t('page.sys.user.addUser') }}
           </Button>
         </Space>
       </template>
@@ -493,25 +517,45 @@ onMounted(() => {
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'action'">
             <Space>
-              <Button type="link" size="small" @click="handleEdit(record)">
+              <Button
+                v-access:code="'sys:user:edit'"
+                type="link"
+                size="small"
+                @click="handleEdit(record)"
+              >
                 <EditOutlined />
-                编辑
+                {{ $t('page.sys.common.edit') }}
               </Button>
-              <Button type="link" size="small" @click="handleResetPwd(record)">
+              <Button
+                v-access:code="'sys:user:reset-pwd'"
+                type="link"
+                size="small"
+                @click="handleResetPwd(record)"
+              >
                 <KeyOutlined />
-                重置密码
+                {{ $t('page.sys.user.resetPassword') }}
               </Button>
-              <Button type="link" size="small" @click="handleAssignRole(record)">
+              <Button
+                v-access:code="'sys:user:edit'"
+                type="link"
+                size="small"
+                @click="handleAssignRole(record)"
+              >
                 <UserSwitchOutlined />
-                分配角色
+                {{ $t('page.sys.user.assignRole') }}
               </Button>
               <Popconfirm
-                title="确定要删除该用户吗？"
+                :title="$t('page.sys.user.deleteConfirm')"
                 @confirm="handleDelete(record.id)"
               >
-                <Button type="link" size="small" danger>
+                <Button
+                  v-access:code="'sys:user:delete'"
+                  type="link"
+                  size="small"
+                  danger
+                >
                   <DeleteOutlined />
-                  删除
+                  {{ $t('page.sys.common.delete') }}
                 </Button>
               </Popconfirm>
             </Space>
@@ -523,63 +567,63 @@ onMounted(() => {
     <!-- 用户表单弹窗 -->
     <Modal
       v-model:open="formVisible"
-      :title="formMode === 'create' ? '新增用户' : '编辑用户'"
+      :title="formMode === 'create' ? $t('page.sys.user.addUser') : $t('page.sys.user.editUser')"
       :confirm-loading="formSubmitting"
       @ok="handleFormSubmit"
     >
       <Form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
-        <FormItem label="用户名" required>
+        <FormItem :label="$t('page.sys.user.username')" required>
           <Input
             v-model:value="formData.username"
-            placeholder="请输入用户名"
+            :placeholder="$t('page.sys.user.pleaseInputUsername')"
             :disabled="formMode === 'edit'"
           />
         </FormItem>
-        <FormItem v-if="formMode === 'create'" label="密码" required>
+        <FormItem v-if="formMode === 'create'" :label="$t('page.sys.user.password')" required>
           <InputPassword
             v-model:value="formData.password"
-            placeholder="请输入密码"
+            :placeholder="$t('page.sys.user.pleaseInputPassword')"
           />
         </FormItem>
-        <FormItem label="真实姓名" required>
+        <FormItem :label="$t('page.sys.user.realName')" required>
           <Input
             v-model:value="formData.realName"
-            placeholder="请输入真实姓名"
+            :placeholder="$t('page.sys.user.pleaseInputRealName')"
           />
         </FormItem>
-        <FormItem label="手机号">
+        <FormItem :label="$t('page.sys.user.phone')">
           <Input
             v-model:value="formData.phone"
-            placeholder="请输入手机号"
+            :placeholder="$t('page.sys.user.pleaseInputPhone')"
           />
         </FormItem>
-        <FormItem label="邮箱">
+        <FormItem :label="$t('page.sys.user.email')">
           <Input
             v-model:value="formData.email"
-            placeholder="请输入邮箱"
+            :placeholder="$t('page.sys.user.pleaseInputEmail')"
           />
         </FormItem>
-        <FormItem label="部门">
+        <FormItem :label="$t('page.sys.user.dept')">
           <TreeSelect
             v-model:value="formData.deptId"
             :tree-data="deptTree"
             :field-names="{ label: 'deptName', value: 'id', children: 'children' }"
-            placeholder="请选择部门"
+            :placeholder="$t('page.sys.user.pleaseSelectDept')"
             allow-clear
           />
         </FormItem>
-        <FormItem label="角色">
+        <FormItem :label="$t('page.sys.user.role')">
           <Select
             v-model:value="formData.roleIds"
             mode="multiple"
-            placeholder="请选择角色"
+            :placeholder="$t('page.sys.user.pleaseSelectRole')"
             :options="roleList.map(r => ({ label: r.roleName, value: r.id }))"
           />
         </FormItem>
-        <FormItem label="状态">
+        <FormItem :label="$t('page.sys.common.status')">
           <Select v-model:value="formData.status">
-            <SelectOption :value="1">启用</SelectOption>
-            <SelectOption :value="0">禁用</SelectOption>
+            <SelectOption :value="1">{{ $t('page.sys.common.enabled') }}</SelectOption>
+            <SelectOption :value="0">{{ $t('page.sys.common.disabled') }}</SelectOption>
           </Select>
         </FormItem>
       </Form>
@@ -588,18 +632,18 @@ onMounted(() => {
     <!-- 重置密码弹窗 -->
     <Modal
       v-model:open="resetPwdVisible"
-      title="重置密码"
+      :title="$t('page.sys.user.resetPassword')"
       :confirm-loading="resetPwdSubmitting"
       @ok="handleResetPwdSubmit"
     >
       <Form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
-        <FormItem label="用户名">
+        <FormItem :label="$t('page.sys.user.username')">
           <Input :value="resetPwdUsername" disabled />
         </FormItem>
-        <FormItem label="新密码" required>
+        <FormItem :label="$t('page.sys.user.newPassword')" required>
           <InputPassword
             v-model:value="newPassword"
-            placeholder="请输入新密码"
+            :placeholder="$t('page.sys.user.pleaseInputNewPassword')"
           />
         </FormItem>
       </Form>
@@ -608,19 +652,19 @@ onMounted(() => {
     <!-- 分配角色弹窗 -->
     <Modal
       v-model:open="assignRoleVisible"
-      title="分配角色"
+      :title="$t('page.sys.user.assignRole')"
       :confirm-loading="assignRoleSubmitting"
       @ok="handleAssignRoleSubmit"
     >
       <Form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
-        <FormItem label="用户名">
+        <FormItem :label="$t('page.sys.user.username')">
           <Input :value="assignRoleUsername" disabled />
         </FormItem>
-        <FormItem label="角色" required>
+        <FormItem :label="$t('page.sys.user.role')" required>
           <Select
             v-model:value="selectedRoleIds"
             mode="multiple"
-            placeholder="请选择角色"
+            :placeholder="$t('page.sys.user.pleaseSelectRole')"
             :options="roleList.map(r => ({ label: r.roleName, value: r.id }))"
             style="width: 100%"
           />

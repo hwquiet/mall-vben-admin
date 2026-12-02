@@ -17,8 +17,8 @@ public class UserStatusDTO {
     /**
      * 状态 (0禁用 1启用)
      */
-    @NotNull(message = "状态不能为空")
-    @Min(value = 0, message = "状态值只能是0或1")
-    @Max(value = 1, message = "状态值只能是0或1")
+    @NotNull(message = "{validation.status.not-null}")
+    @Min(value = 0, message = "{validation.status.range}")
+    @Max(value = 1, message = "{validation.status.range}")
     private Integer status;
 }

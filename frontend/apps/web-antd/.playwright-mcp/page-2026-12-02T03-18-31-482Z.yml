@@ -1,0 +1,115 @@
+- generic [active] [ref=f25e9]:
+  - generic [ref=f25e96]:
+    - complementary [ref=f25e97]:
+      - generic [ref=f25e98] [cursor=pointer]
+      - link "Management System Management System" [ref=f25e103] [cursor=pointer]:
+        - /url: javascript:void 0
+        - img "Management System" [ref=f25e106]
+        - generic [ref=f25e107]: Management System
+      - menu [ref=f25e110]:
+        - listitem [ref=f25e111]:
+          - generic [ref=f25e112] [cursor=pointer]: System Management
+          - list [ref=f25e117]:
+            - menuitem "User Management" [ref=f25e118] [cursor=pointer]
+            - menuitem "Role Management" [ref=f25e122] [cursor=pointer]
+            - menuitem "Menu Management" [ref=f25e126] [cursor=pointer]
+            - menuitem "Department Management" [ref=f25e130] [cursor=pointer]
+        - listitem [ref=f25e134]:
+          - generic [ref=f25e135] [cursor=pointer]: Permission Test
+      - generic [ref=f25e141] [cursor=pointer]
+    - generic [ref=f25e145]:
+      - generic [ref=f25e146]:
+        - banner [ref=f25e147]:
+          - button [ref=f25e148] [cursor=pointer]
+          - button [ref=f25e150] [cursor=pointer]
+          - generic [ref=f25e155]:
+            - generic [ref=f25e157] [cursor=pointer]:
+              - generic [ref=f25e161]: Search
+              - generic [ref=f25e162]: Ctrl K
+            - button [ref=f25e165] [cursor=pointer]
+            - button "light" [ref=f25e170] [cursor=pointer]
+            - button [ref=f25e179] [cursor=pointer]
+            - button [ref=f25e185] [cursor=pointer]
+            - button [ref=f25e187] [cursor=pointer]
+            - button [ref=f25e193] [cursor=pointer]:
+              - button [ref=f25e195]
+            - button "IN" [ref=f25e200] [cursor=pointer]
+        - generic [ref=f25e207]:
+          - generic [ref=f25e208]:
+            - generic [ref=f25e212]:
+              - generic [ref=f25e213] [cursor=pointer]: User Management
+              - generic [ref=f25e228] [cursor=pointer]: Role Management
+              - generic [ref=f25e244] [cursor=pointer]: Menu Management
+              - generic [ref=f25e260] [cursor=pointer]: Department Management
+              - generic [ref=f25e276] [cursor=pointer]: Data Scope Test
+            - generic [ref=f25e292] [cursor=pointer]
+          - generic [ref=f25e295]:
+            - button [ref=f25e296] [cursor=pointer]
+            - generic [ref=f25e300] [cursor=pointer]
+      - main [ref=f25e307]:
+        - generic [ref=f25e309]:
+          - generic [ref=f25e312]:
+            - generic [ref=f25e314]:
+              - generic "Username" [ref=f25e316]: "Username :"
+              - textbox "Please enter username" [ref=f25e321]
+            - generic [ref=f25e324]:
+              - generic "Real Name" [ref=f25e326]: "Real Name :"
+              - textbox "Please enter real name" [ref=f25e331]
+            - generic [ref=f25e334]:
+              - generic "Phone" [ref=f25e336]: "Phone :"
+              - textbox "Please enter phone" [ref=f25e341]
+            - generic [ref=f25e344]:
+              - generic "Department" [ref=f25e346]: "Department :"
+              - generic [ref=f25e351] [cursor=pointer]:
+                - combobox [ref=f25e353]
+                - generic: Please select department
+            - generic [ref=f25e355]:
+              - generic "Status" [ref=f25e357]: "Status :"
+              - generic [ref=f25e362] [cursor=pointer]:
+                - combobox [ref=f25e364]
+                - generic: Please select status
+            - generic [ref=f25e370]:
+              - button "search Search" [ref=f25e372] [cursor=pointer]:
+                - img "search" [ref=f25e373]
+                - generic [ref=f25e376]: Search
+              - button "reload Reset" [ref=f25e378] [cursor=pointer]:
+                - img "reload" [ref=f25e379]
+                - generic [ref=f25e382]: Reset
+          - generic [ref=f25e383]:
+            - button "plus Add User" [ref=f25e389] [cursor=pointer]:
+              - img "plus" [ref=f25e390]
+              - generic [ref=f25e394]: Add User
+            - generic [ref=f25e397]:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - table:
+                        - rowgroup:
+                          - row "Username Real Name Phone Department Role Status Created At Actions":
+                            - columnheader "Username"
+                            - columnheader "Real Name"
+                            - columnheader "Phone"
+                            - columnheader "Department"
+                            - columnheader "Role"
+                            - columnheader "Status"
+                            - columnheader "Created At"
+                            - columnheader "Actions"
+                        - rowgroup:
+                          - row "No data":
+                            - cell "No data":
+                              - generic:
+                                - generic:
+                                  - paragraph: No data
+  - generic [ref=f25e3]:
+    - generic "Toggle devtools panel" [ref=f25e4] [cursor=pointer]
+    - generic "Toggle Component Inspector" [ref=f25e91] [cursor=pointer]
+  - generic [ref=f25e405]:
+    - img "loading" [ref=f25e406]
+    - text: Loading Menu...
+  - generic [ref=f25e411]:
+    - generic [ref=f25e413]:
+      - img "check-circle" [ref=f25e414]
+      - generic [ref=f25e418]: Login Successful
+      - generic [ref=f25e419]: Welcome Back:admin
+    - img "close" [ref=f25e422] [cursor=pointer]

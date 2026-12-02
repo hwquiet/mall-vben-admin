@@ -16,10 +16,10 @@ export const overridesPreferences = defineOverridesPreferences({
   },
   // 版权信息配置
   copyright: {
-    companyName: '太初星集商贸有限公司',
+    companyName: '有限公司',
     companySiteLink: '',
     date: '2026',
-    enable: true,
+    enable: false,
     icp: '',
     icpLink: '',
   },

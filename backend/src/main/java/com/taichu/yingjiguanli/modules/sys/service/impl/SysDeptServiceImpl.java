@@ -1,6 +1,7 @@
 package com.taichu.yingjiguanli.modules.sys.service.impl;
 
 import com.taichu.yingjiguanli.common.BusinessException;
+import com.taichu.yingjiguanli.common.i18n.I18nService;
 import com.taichu.yingjiguanli.modules.sys.dto.DeptCreateDTO;
 import com.taichu.yingjiguanli.modules.sys.dto.DeptUpdateDTO;
 import com.taichu.yingjiguanli.modules.sys.entity.SysDept;
@@ -28,6 +29,7 @@ import java.util.stream.Collectors;
 public class SysDeptServiceImpl implements SysDeptService {
 
     private final SysDeptRepository deptRepository;
+    private final I18nService i18nService;
 
     @Override
     @Transactional
@@ -46,9 +48,9 @@ public class SysDeptServiceImpl implements SysDeptService {
         // 验证父部门
         if (dept.getParentId() != 0) {
             SysDept parentDept = deptRepository.findById(dept.getParentId())
-                    .orElseThrow(() -> new BusinessException(404, "父部门不存在"));
+                    .orElseThrow(() -> new BusinessException(404, "error.dept.parent-not-found"));
             if (parentDept.getDelFlag() == 1) {
-                throw new BusinessException("父部门已被删除");
+                throw new BusinessException("error.dept.parent-deleted");
             }
         }
 
@@ -66,29 +68,29 @@ public class SysDeptServiceImpl implements SysDeptService {
 
         // 查找部门
         SysDept dept = deptRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "部门不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.dept.not-found"));
 
         if (dept.getDelFlag() == 1) {
-            throw new BusinessException("部门已被删除");
+            throw new BusinessException("error.dept.deleted");
         }
 
         // 更新属性
         if (dto.getParentId() != null) {
             // 验证不能将自己设为父部门
             if (dto.getParentId().equals(id)) {
-                throw new BusinessException("不能将自己设为父部门");
+                throw new BusinessException("error.dept.parent-self");
             }
             // 验证不能将子部门设为父部门
             List<Long> childrenIds = deptRepository.findDeptAndChildrenIds(id);
             if (childrenIds.contains(dto.getParentId())) {
-                throw new BusinessException("不能将子部门设为父部门");
+                throw new BusinessException("error.dept.parent-is-child");
             }
             // 验证父部门存在
             if (dto.getParentId() != 0) {
                 SysDept parentDept = deptRepository.findById(dto.getParentId())
-                        .orElseThrow(() -> new BusinessException(404, "父部门不存在"));
+                        .orElseThrow(() -> new BusinessException(404, "error.dept.parent-not-found"));
                 if (parentDept.getDelFlag() == 1) {
-                    throw new BusinessException("父部门已被删除");
+                    throw new BusinessException("error.dept.parent-deleted");
                 }
             }
             dept.setParentId(dto.getParentId());
@@ -123,22 +125,22 @@ public class SysDeptServiceImpl implements SysDeptService {
 
         // 检查部门是否存在
         SysDept dept = deptRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(404, "部门不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.dept.not-found"));
 
         if (dept.getDelFlag() == 1) {
-            throw new BusinessException("部门已被删除");
+            throw new BusinessException("error.dept.deleted");
         }
 
         // 检查是否有子部门
         List<SysDept> children = deptRepository.findByParentIdAndDelFlagOrderBySortAsc(id, 0);
         if (!children.isEmpty()) {
-            throw new BusinessException("存在子部门，不能删除");
+            throw new BusinessException("error.dept.has-children");
         }
 
         // 检查是否有用户
         long userCount = deptRepository.countUsersByDeptId(id);
         if (userCount > 0) {
-            throw new BusinessException("部门下存在用户，不能删除");
+            throw new BusinessException("error.dept.has-users");
         }
 
         // 软删除
@@ -151,18 +153,20 @@ public class SysDeptServiceImpl implements SysDeptService {
     public Optional<DeptVO> findById(Long id) {
         return deptRepository.findById(id)
                 .filter(dept -> dept.getDelFlag() == 0)
-                .map(this::convertToVO);
+                .map(dept -> {
+                    DeptVO vo = convertToVO(dept);
+                    vo.setDeptName(i18nService.translate(
+                            I18nService.RESOURCE_DEPT, dept.getId(),
+                            I18nService.FIELD_DEPT_NAME, dept.getDeptName()));
+                    return vo;
+                });
     }
 
     @Override
     public List<DeptVO> findTree() {
-        // 查询所有未删除的部门
-        List<SysDept> allDepts = deptRepository.findByDelFlagOrderBySortAsc(0);
-
-        // 转换为 VO
-        List<DeptVO> allVOs = allDepts.stream()
-                .map(this::convertToVO)
-                .collect(Collectors.toList());
+        // 查询所有未删除的部门，并转换为当前语言的 VO
+        List<DeptVO> allVOs = convertToLocalizedVOs(
+                deptRepository.findByDelFlagOrderBySortAsc(0));
 
         // 构建树形结构
         return buildTree(allVOs, 0L);
@@ -170,9 +174,27 @@ public class SysDeptServiceImpl implements SysDeptService {
 
     @Override
     public List<DeptVO> findAll() {
-        List<SysDept> allDepts = deptRepository.findByDelFlagOrderBySortAsc(0);
-        return allDepts.stream()
-                .map(this::convertToVO)
+        return convertToLocalizedVOs(deptRepository.findByDelFlagOrderBySortAsc(0));
+    }
+
+    /**
+     * 将部门实体转换为带当前语言名称的 VO 列表
+     *
+     * @param depts 部门实体列表
+     * @return 部门视图对象列表
+     */
+    private List<DeptVO> convertToLocalizedVOs(List<SysDept> depts) {
+        Map<Long, String> translations = i18nService.getTranslations(
+                I18nService.RESOURCE_DEPT,
+                I18nService.FIELD_DEPT_NAME,
+                depts.stream().map(SysDept::getId).collect(Collectors.toList()));
+
+        return depts.stream()
+                .map(dept -> {
+                    DeptVO vo = convertToVO(dept);
+                    vo.setDeptName(translations.getOrDefault(dept.getId(), dept.getDeptName()));
+                    return vo;
+                })
                 .collect(Collectors.toList());
     }
 

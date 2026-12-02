@@ -20,9 +20,9 @@ public class RoleDataScopeDTO {
      * 数据权限范围
      * 1-全部数据 2-本部门数据 3-本部门及下级 4-仅本人数据 5-自定义
      */
-    @NotNull(message = "数据权限范围不能为空")
-    @Min(value = 1, message = "数据权限范围值必须在1-5之间")
-    @Max(value = 5, message = "数据权限范围值必须在1-5之间")
+    @NotNull(message = "{validation.data-scope.not-null}")
+    @Min(value = 1, message = "{validation.data-scope.range}")
+    @Max(value = 5, message = "{validation.data-scope.range}")
     private Integer dataScope;
 
     /**

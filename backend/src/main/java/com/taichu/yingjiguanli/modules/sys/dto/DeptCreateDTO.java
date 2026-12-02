@@ -1,5 +1,6 @@
 package com.taichu.yingjiguanli.modules.sys.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -21,25 +22,26 @@ public class DeptCreateDTO {
     /**
      * 部门名称
      */
-    @NotBlank(message = "部门名称不能为空")
-    @Size(max = 50, message = "部门名称长度不能超过50个字符")
+    @NotBlank(message = "{validation.dept-name.not-blank}")
+    @Size(max = 50, message = "{validation.dept-name.size}")
     private String deptName;
 
     /**
      * 负责人
      */
-    @Size(max = 50, message = "负责人名称长度不能超过50个字符")
+    @Size(max = 50, message = "{validation.leader.size}")
     private String leader;
 
     /**
      * 联系电话
      */
-    @Size(max = 20, message = "联系电话长度不能超过20个字符")
+    @Size(max = 20, message = "{validation.dept-phone.size}")
     private String phone;
 
     /**
-     * 排序
+     * 排序 (前端字段名为 orderNum)
      */
+    @JsonProperty("orderNum")
     private Integer sort;
 
     /**

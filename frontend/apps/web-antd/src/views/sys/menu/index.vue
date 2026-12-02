@@ -47,6 +47,7 @@ import {
   type MenuRecord,
   type MenuFormData,
 } from '#/api/sys/menu';
+import { $t } from '#/locales';
 
 defineOptions({ name: 'MenuManagement' });
 
@@ -142,9 +143,24 @@ const iconOptions = [
 
 /** 菜单类型选项 */
 const menuTypeOptions = [
-  { value: MenuType.DIRECTORY, label: '目录', icon: FolderOutlined, color: 'blue' },
-  { value: MenuType.MENU, label: '菜单', icon: MenuOutlined, color: 'green' },
-  { value: MenuType.BUTTON, label: '按钮', icon: ControlOutlined, color: 'orange' },
+  {
+    value: MenuType.DIRECTORY,
+    label: $t('page.sys.menu.menuTypeDirectory'),
+    icon: FolderOutlined,
+    color: 'blue',
+  },
+  {
+    value: MenuType.MENU,
+    label: $t('page.sys.menu.menuTypeMenu'),
+    icon: MenuOutlined,
+    color: 'green',
+  },
+  {
+    value: MenuType.BUTTON,
+    label: $t('page.sys.menu.menuTypeButton'),
+    icon: ControlOutlined,
+    color: 'orange',
+  },
 ];
 
 /** 获取菜单类型标签 */
@@ -177,27 +193,27 @@ function renderIcon(icon: string) {
 
 /** 表格列配置 */
 const columns: TableColumnsType = [
-  { title: '菜单名称', dataIndex: 'menuName', width: 180 },
+  { title: $t('page.sys.menu.menuName'), dataIndex: 'menuName', width: 180 },
   {
-    title: '图标',
+    title: $t('page.sys.menu.icon'),
     dataIndex: 'icon',
     width: 70,
     align: 'center',
     customRender: ({ record }) => renderIcon(record.icon),
   },
   {
-    title: '类型',
+    title: $t('page.sys.menu.type'),
     dataIndex: 'menuType',
     width: 90,
     align: 'center',
     customRender: ({ record }) => getMenuTypeTag(record.menuType),
   },
-  { title: '排序', dataIndex: 'orderNum', width: 70, align: 'center' },
-  { title: '路由路径', dataIndex: 'path', width: 140, ellipsis: true },
-  { title: '组件路径', dataIndex: 'component', width: 160, ellipsis: true },
-  { title: '权限标识', dataIndex: 'permission', width: 140, ellipsis: true },
+  { title: $t('page.sys.common.sort'), dataIndex: 'orderNum', width: 70, align: 'center' },
+  { title: $t('page.sys.menu.path'), dataIndex: 'path', width: 140, ellipsis: true },
+  { title: $t('page.sys.menu.component'), dataIndex: 'component', width: 160, ellipsis: true },
+  { title: $t('page.sys.menu.permission'), dataIndex: 'permission', width: 140, ellipsis: true },
   {
-    title: '操作',
+    title: $t('page.sys.common.operation'),
     key: 'action',
     width: 180,
     fixed: 'right',
@@ -223,7 +239,7 @@ async function loadData() {
 async function handleDelete(id: number) {
   try {
     await deleteMenu(id);
-    message.success('删除成功');
+    message.success($t('page.sys.common.deleteSuccess'));
     loadData();
   } catch (error) {
     console.error('删除菜单失败:', error);
@@ -246,7 +262,7 @@ function transformToTreeSelect(menus: MenuRecord[]): any[] {
 /** 计算父级菜单选项 */
 const parentMenuOptions = computed(() => {
   return [
-    { value: 0, title: '根目录' },
+    { value: 0, title: $t('page.sys.menu.rootDirectory') },
     ...transformToTreeSelect(menuTree.value),
   ];
 });
@@ -331,10 +347,10 @@ async function handleFormSubmit() {
   try {
     if (formMode.value === 'create') {
       await createMenu(formData);
-      message.success('菜单创建成功');
+      message.success($t('page.sys.menu.created'));
     } else {
       await updateMenu(editingId.value!, formData);
-      message.success('菜单更新成功');
+      message.success($t('page.sys.menu.updated'));
     }
     formVisible.value = false;
     loadData();
@@ -362,13 +378,17 @@ onMounted(() => {
     <!-- 操作区域 -->
     <Card class="mb-4">
       <Space>
-        <Button type="primary" @click="handleCreate(0)">
+        <Button
+          v-access:code="'sys:menu:add'"
+          type="primary"
+          @click="handleCreate(0)"
+        >
           <PlusOutlined />
-          新增菜单
+          {{ $t('page.sys.menu.addMenu') }}
         </Button>
         <Button @click="loadData">
           <ReloadOutlined />
-          刷新
+          {{ $t('page.sys.common.refresh') }}
         </Button>
       </Space>
     </Card>
@@ -390,24 +410,35 @@ onMounted(() => {
             <Space>
               <Button
                 v-if="record.menuType !== MenuType.BUTTON"
+                v-access:code="'sys:menu:add'"
                 type="link"
                 size="small"
                 @click="handleAddChild(record)"
               >
                 <PlusOutlined />
-                添加
+                {{ $t('page.sys.menu.addChild') }}
               </Button>
-              <Button type="link" size="small" @click="handleEdit(record)">
+              <Button
+                v-access:code="'sys:menu:edit'"
+                type="link"
+                size="small"
+                @click="handleEdit(record)"
+              >
                 <EditOutlined />
-                编辑
+                {{ $t('page.sys.common.edit') }}
               </Button>
               <Popconfirm
-                title="确定要删除该菜单吗？删除后子菜单也会被删除！"
+                :title="$t('page.sys.menu.deleteConfirm')"
                 @confirm="handleDelete(record.id)"
               >
-                <Button type="link" size="small" danger>
+                <Button
+                  v-access:code="'sys:menu:delete'"
+                  type="link"
+                  size="small"
+                  danger
+                >
                   <DeleteOutlined />
-                  删除
+                  {{ $t('page.sys.common.delete') }}
                 </Button>
               </Popconfirm>
             </Space>
@@ -419,25 +450,25 @@ onMounted(() => {
     <!-- 菜单表单弹窗 -->
     <Modal
       v-model:open="formVisible"
-      :title="formMode === 'create' ? '新增菜单' : '编辑菜单'"
+      :title="formMode === 'create' ? $t('page.sys.menu.addMenu') : $t('page.sys.menu.editMenu')"
       :confirm-loading="formSubmitting"
       width="650px"
       @ok="handleFormSubmit"
     >
       <Form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
         <!-- 父级菜单 -->
-        <FormItem label="父级菜单">
+        <FormItem :label="$t('page.sys.menu.parentMenu')">
           <TreeSelect
             v-model:value="formData.parentId"
             :tree-data="parentMenuOptions"
-            placeholder="请选择父级菜单"
+            :placeholder="$t('page.sys.menu.pleaseSelectParent')"
             tree-default-expand-all
             :field-names="{ label: 'title', value: 'value', children: 'children' }"
           />
         </FormItem>
 
         <!-- 菜单类型 -->
-        <FormItem label="菜单类型" required>
+        <FormItem :label="$t('page.sys.menu.type')" required>
           <RadioGroup v-model:value="formData.menuType">
             <Radio
               v-for="option in menuTypeOptions"
@@ -451,21 +482,21 @@ onMounted(() => {
         </FormItem>
 
         <!-- 菜单名称 -->
-        <FormItem label="菜单名称" required>
+        <FormItem :label="$t('page.sys.menu.menuName')" required>
           <Input
             v-model:value="formData.menuName"
-            placeholder="请输入菜单名称"
+            :placeholder="$t('page.sys.menu.pleaseInputMenuName')"
           />
         </FormItem>
 
         <!-- 图标 (目录和菜单显示) -->
         <FormItem
           v-if="formData.menuType !== MenuType.BUTTON"
-          label="菜单图标"
+          :label="$t('page.sys.menu.menuIcon')"
         >
           <Select
             v-model:value="formData.icon"
-            placeholder="请选择图标"
+            :placeholder="$t('page.sys.menu.pleaseSelectIcon')"
             allow-clear
             show-search
             :filter-option="(input: string, option: any) => option.value.toLowerCase().includes(input.toLowerCase())"
@@ -482,35 +513,35 @@ onMounted(() => {
         <!-- 路由路径 (目录和菜单显示) -->
         <FormItem
           v-if="formData.menuType !== MenuType.BUTTON"
-          label="路由路径"
+          :label="$t('page.sys.menu.path')"
         >
           <Input
             v-model:value="formData.path"
-            placeholder="请输入路由路径，如 /sys/user"
+            :placeholder="$t('page.sys.menu.pleaseInputPath')"
           />
         </FormItem>
 
         <!-- 组件路径 (菜单显示) -->
-        <FormItem v-if="formData.menuType === MenuType.MENU" label="组件路径">
+        <FormItem v-if="formData.menuType === MenuType.MENU" :label="$t('page.sys.menu.component')">
           <Input
             v-model:value="formData.component"
-            placeholder="请输入组件路径，如 sys/user/index"
+            :placeholder="$t('page.sys.menu.pleaseInputComponent')"
           />
         </FormItem>
 
         <!-- 权限标识 (菜单和按钮显示) -->
         <FormItem
           v-if="formData.menuType !== MenuType.DIRECTORY"
-          label="权限标识"
+          :label="$t('page.sys.menu.permission')"
         >
           <Input
             v-model:value="formData.permission"
-            placeholder="请输入权限标识，如 sys:user:list"
+            :placeholder="$t('page.sys.menu.pleaseInputPermission')"
           />
         </FormItem>
 
         <!-- 排序 -->
-        <FormItem label="排序">
+        <FormItem :label="$t('page.sys.common.sort')">
           <InputNumber
             v-model:value="formData.orderNum"
             :min="0"
@@ -522,38 +553,38 @@ onMounted(() => {
         <!-- 是否外链 (目录和菜单显示) -->
         <FormItem
           v-if="formData.menuType !== MenuType.BUTTON"
-          label="是否外链"
+          :label="$t('page.sys.menu.isFrame')"
         >
           <RadioGroup v-model:value="formData.isFrame">
-            <Radio :value="0">否</Radio>
-            <Radio :value="1">是</Radio>
+            <Radio :value="0">{{ $t('page.sys.common.no') }}</Radio>
+            <Radio :value="1">{{ $t('page.sys.common.yes') }}</Radio>
           </RadioGroup>
         </FormItem>
 
         <!-- 是否缓存 (菜单显示) -->
-        <FormItem v-if="formData.menuType === MenuType.MENU" label="是否缓存">
+        <FormItem v-if="formData.menuType === MenuType.MENU" :label="$t('page.sys.menu.keepAlive')">
           <RadioGroup v-model:value="formData.keepAlive">
-            <Radio :value="1">缓存</Radio>
-            <Radio :value="0">不缓存</Radio>
+            <Radio :value="1">{{ $t('page.sys.menu.cache') }}</Radio>
+            <Radio :value="0">{{ $t('page.sys.menu.noCache') }}</Radio>
           </RadioGroup>
         </FormItem>
 
         <!-- 是否可见 (目录和菜单显示) -->
         <FormItem
           v-if="formData.menuType !== MenuType.BUTTON"
-          label="是否可见"
+          :label="$t('page.sys.menu.visible')"
         >
           <RadioGroup v-model:value="formData.visible">
-            <Radio :value="1">显示</Radio>
-            <Radio :value="0">隐藏</Radio>
+            <Radio :value="1">{{ $t('page.sys.menu.show') }}</Radio>
+            <Radio :value="0">{{ $t('page.sys.menu.hide') }}</Radio>
           </RadioGroup>
         </FormItem>
 
         <!-- 状态 -->
-        <FormItem label="状态">
+        <FormItem :label="$t('page.sys.common.status')">
           <RadioGroup v-model:value="formData.status">
-            <Radio :value="1">启用</Radio>
-            <Radio :value="0">禁用</Radio>
+            <Radio :value="1">{{ $t('page.sys.common.enabled') }}</Radio>
+            <Radio :value="0">{{ $t('page.sys.common.disabled') }}</Radio>
           </RadioGroup>
         </FormItem>
       </Form>

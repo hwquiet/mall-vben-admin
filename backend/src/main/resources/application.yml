@@ -4,13 +4,13 @@ server:
 
 spring:
   application:
-    name: yingjiguanli
+    name: backend
 
-  # 数据源配置 (华为云 MySQL 8)
+  # 数据源配置 (MySQL 8)
   datasource:
-    url: jdbc:mysql://60.10.240.4:3306/yingjiguanli?useSSL=false&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/yingjiguanli?useSSL=false&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
-    password: asd123
+    password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       minimum-idle: 5

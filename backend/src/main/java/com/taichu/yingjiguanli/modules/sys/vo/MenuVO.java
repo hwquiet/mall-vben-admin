@@ -1,5 +1,6 @@
 package com.taichu.yingjiguanli.modules.sys.vo;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -61,8 +62,9 @@ public class MenuVO {
     private String icon;
 
     /**
-     * 排序
+     * 排序 (前端字段名为 orderNum)
      */
+    @JsonProperty("orderNum")
     private Integer sort;
 
     /**

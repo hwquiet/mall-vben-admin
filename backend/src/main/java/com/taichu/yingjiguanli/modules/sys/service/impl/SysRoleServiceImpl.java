@@ -1,6 +1,7 @@
 package com.taichu.yingjiguanli.modules.sys.service.impl;
 
 import com.taichu.yingjiguanli.common.BusinessException;
+import com.taichu.yingjiguanli.common.i18n.I18nService;
 import com.taichu.yingjiguanli.modules.sys.dto.*;
 import com.taichu.yingjiguanli.modules.sys.entity.SysDept;
 import com.taichu.yingjiguanli.modules.sys.entity.SysMenu;
@@ -38,6 +39,7 @@ public class SysRoleServiceImpl implements SysRoleService {
     private final SysRoleRepository roleRepository;
     private final SysMenuRepository menuRepository;
     private final SysDeptRepository deptRepository;
+    private final I18nService i18nService;
 
     @Override
     @Transactional
@@ -46,7 +48,7 @@ public class SysRoleServiceImpl implements SysRoleService {
 
         // 检查角色编码是否已存在
         if (roleRepository.existsByRoleCodeAndDelFlag(dto.getRoleCode(), 0)) {
-            throw new BusinessException("角色编码已存在");
+            throw new BusinessException("error.role.code-exists");
         }
 
         // 创建角色实体
@@ -59,10 +61,9 @@ public class SysRoleServiceImpl implements SysRoleService {
         role.setRemark(dto.getRemark());
         role.setDelFlag(0);
 
-        // 设置菜单
+        // 设置菜单 (自动补全上级目录/菜单，避免只分配按钮权限时菜单树断裂)
         if (dto.getMenuIds() != null && !dto.getMenuIds().isEmpty()) {
-            Set<SysMenu> menus = new HashSet<>(menuRepository.findAllById(dto.getMenuIds()));
-            role.setMenus(menus);
+            role.setMenus(resolveMenusWithAncestors(dto.getMenuIds()));
         }
 
         // 设置数据权限部门 (自定义模式)
@@ -87,7 +88,7 @@ public class SysRoleServiceImpl implements SysRoleService {
         // 查找角色
         SysRole role = roleRepository.findById(id)
                 .filter(r -> r.getDelFlag() == 0)
-                .orElseThrow(() -> new BusinessException(404, "角色不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.role.not-found"));
 
         // 禁止修改 admin 角色编码
         if ("admin".equals(role.getRoleCode())) {
@@ -111,10 +112,9 @@ public class SysRoleServiceImpl implements SysRoleService {
             role.setRemark(dto.getRemark());
         }
 
-        // 更新菜单
+        // 更新菜单 (自动补全上级目录/菜单，避免只分配按钮权限时菜单树断裂)
         if (dto.getMenuIds() != null) {
-            Set<SysMenu> menus = new HashSet<>(menuRepository.findAllById(dto.getMenuIds()));
-            role.setMenus(menus);
+            role.setMenus(resolveMenusWithAncestors(dto.getMenuIds()));
         }
 
         // 更新数据权限部门
@@ -142,11 +142,11 @@ public class SysRoleServiceImpl implements SysRoleService {
         // 检查角色是否存在
         SysRole role = roleRepository.findById(id)
                 .filter(r -> r.getDelFlag() == 0)
-                .orElseThrow(() -> new BusinessException(404, "角色不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.role.not-found"));
 
         // 禁止删除 admin 角色
         if ("admin".equals(role.getRoleCode())) {
-            throw new BusinessException("不能删除管理员角色");
+            throw new BusinessException("error.role.admin-delete");
         }
 
         // 软删除
@@ -159,7 +159,14 @@ public class SysRoleServiceImpl implements SysRoleService {
     public Optional<RoleVO> findById(Long id) {
         return roleRepository.findById(id)
                 .filter(r -> r.getDelFlag() == 0)
-                .map(role -> convertToVO(role, true));  // 详情页需要包含关联数据
+                .map(role -> {
+                    // 详情页需要包含关联数据
+                    RoleVO vo = convertToVO(role, true);
+                    vo.setRoleName(i18nService.translate(
+                            I18nService.RESOURCE_ROLE, role.getId(),
+                            I18nService.FIELD_ROLE_NAME, role.getRoleName()));
+                    return vo;
+                });
     }
 
     @Override
@@ -200,15 +207,43 @@ public class SysRoleServiceImpl implements SysRoleService {
 
         Page<SysRole> page = roleRepository.findAll(spec, pageRequest);
 
-        return page.map(this::convertToVO);
+        // 批量加载角色名称翻译
+        Map<Long, String> translations = loadRoleNameTranslations(page.getContent());
+
+        return page.map(role -> {
+            RoleVO vo = convertToVO(role);
+            vo.setRoleName(translations.getOrDefault(role.getId(), role.getRoleName()));
+            return vo;
+        });
     }
 
     @Override
     public List<RoleVO> findAll() {
         List<SysRole> roles = roleRepository.findByDelFlagOrderBySortAsc(0);
+
+        // 批量加载角色名称翻译
+        Map<Long, String> translations = loadRoleNameTranslations(roles);
+
         return roles.stream()
-                .map(this::convertToVO)
+                .map(role -> {
+                    RoleVO vo = convertToVO(role);
+                    vo.setRoleName(translations.getOrDefault(role.getId(), role.getRoleName()));
+                    return vo;
+                })
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * 批量加载角色名称翻译
+     *
+     * @param roles 角色列表
+     * @return 角色ID -> 当前语言下的名称
+     */
+    private Map<Long, String> loadRoleNameTranslations(List<SysRole> roles) {
+        return i18nService.getTranslations(
+                I18nService.RESOURCE_ROLE,
+                I18nService.FIELD_ROLE_NAME,
+                roles.stream().map(SysRole::getId).collect(Collectors.toList()));
     }
 
     @Override
@@ -219,12 +254,10 @@ public class SysRoleServiceImpl implements SysRoleService {
         // 查找角色
         SysRole role = roleRepository.findById(id)
                 .filter(r -> r.getDelFlag() == 0)
-                .orElseThrow(() -> new BusinessException(404, "角色不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.role.not-found"));
 
-        // 获取菜单
-        Set<SysMenu> menus = dto.getMenuIds() != null && !dto.getMenuIds().isEmpty()
-                ? new HashSet<>(menuRepository.findAllById(dto.getMenuIds()))
-                : new HashSet<>();
+        // 获取菜单 (自动补全上级目录/菜单，避免只分配按钮权限时菜单树断裂)
+        Set<SysMenu> menus = resolveMenusWithAncestors(dto.getMenuIds());
 
         // 更新角色菜单
         role.setMenus(menus);
@@ -240,7 +273,7 @@ public class SysRoleServiceImpl implements SysRoleService {
         // 查找角色
         SysRole role = roleRepository.findById(id)
                 .filter(r -> r.getDelFlag() == 0)
-                .orElseThrow(() -> new BusinessException(404, "角色不存在"));
+                .orElseThrow(() -> new BusinessException(404, "error.role.not-found"));
 
         // 设置数据权限范围
         role.setDataScope(dto.getDataScope());
@@ -268,6 +301,47 @@ public class SysRoleServiceImpl implements SysRoleService {
     @Override
     public List<SysRole> findRolesByUserId(Long userId) {
         return roleRepository.findRolesByUserId(userId);
+    }
+
+    /**
+     * 解析菜单集合，并自动补全所有上级目录/菜单
+     *
+     * <p>权限树中勾选按钮时会同时提交按钮ID，若仅保存按钮而不保存其上级菜单，
+     * 用户登录后无法构建出完整菜单树，会导致整个页面菜单丢失。
+     * 因此保存角色菜单时统一向上补齐父级链路。</p>
+     *
+     * @param menuIds 提交的菜单ID列表
+     * @return 包含所有上级菜单的菜单集合
+     */
+    private Set<SysMenu> resolveMenusWithAncestors(List<Long> menuIds) {
+        if (menuIds == null || menuIds.isEmpty()) {
+            return new HashSet<>();
+        }
+
+        // 查询直接分配的菜单
+        Set<SysMenu> menus = new HashSet<>(menuRepository.findAllById(menuIds));
+        Set<Long> visitedIds = menus.stream()
+                .map(SysMenu::getId)
+                .collect(Collectors.toSet());
+
+        // 逐级向上补全父菜单，直到顶级菜单 (parentId = 0)
+        Deque<SysMenu> queue = new ArrayDeque<>(menus);
+        while (!queue.isEmpty()) {
+            SysMenu menu = queue.poll();
+            Long parentId = menu.getParentId();
+
+            // parentId 为 0 表示已到顶级，visitedIds 用于避免重复处理
+            if (parentId == null || parentId == 0L || !visitedIds.add(parentId)) {
+                continue;
+            }
+
+            menuRepository.findById(parentId).ifPresent(parent -> {
+                menus.add(parent);
+                queue.add(parent);
+            });
+        }
+
+        return menus;
     }
 
     /**
