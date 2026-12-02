@@ -12,6 +12,29 @@
     "analytics": "分析页",
     "workspace": "工作台"
   },
+  "profile": {
+    "title": "个人中心",
+    "basic": "基本设置",
+    "password": "修改密码",
+    "username": "用户名",
+    "realName": "姓名",
+    "phone": "手机号",
+    "email": "邮箱",
+    "dept": "部门",
+    "roles": "角色",
+    "pleaseInputRealName": "请输入姓名",
+    "pleaseInputPhone": "请输入手机号",
+    "pleaseInputEmail": "请输入邮箱",
+    "updateSuccess": "个人信息更新成功",
+    "oldPassword": "旧密码",
+    "newPassword": "新密码",
+    "confirmPassword": "确认密码",
+    "pleaseInputOldPassword": "请输入旧密码",
+    "pleaseInputNewPassword": "请输入新密码",
+    "pleaseInputConfirmPassword": "请再次输入新密码",
+    "passwordMismatch": "两次输入的密码不一致",
+    "passwordChanged": "密码修改成功"
+  },
   "appName": "管理系统",
   "sys": {
     "common": {

@@ -12,6 +12,29 @@
     "analytics": "Analytics",
     "workspace": "Workspace"
   },
+  "profile": {
+    "title": "Profile",
+    "basic": "Basic Settings",
+    "password": "Change Password",
+    "username": "Username",
+    "realName": "Real Name",
+    "phone": "Phone",
+    "email": "Email",
+    "dept": "Department",
+    "roles": "Roles",
+    "pleaseInputRealName": "Please enter real name",
+    "pleaseInputPhone": "Please enter phone number",
+    "pleaseInputEmail": "Please enter email",
+    "updateSuccess": "Profile updated successfully",
+    "oldPassword": "Old Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "pleaseInputOldPassword": "Please enter old password",
+    "pleaseInputNewPassword": "Please enter new password",
+    "pleaseInputConfirmPassword": "Please enter new password again",
+    "passwordMismatch": "The two passwords do not match",
+    "passwordChanged": "Password changed successfully"
+  },
   "appName": "Management System",
   "sys": {
     "common": {
