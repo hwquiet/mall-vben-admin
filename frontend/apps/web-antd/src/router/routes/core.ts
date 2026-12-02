@@ -20,6 +20,24 @@ const fallbackNotFoundRoute: RouteRecordRaw = {
   path: '/:path(.*)*',
 };
 
+/**
+ * 个人中心路由
+ *
+ * <p>属于登录后即可访问的通用页面，不需要权限码。
+ * 由于项目使用后端动态路由模式，本地路由不会自动注册，
+ * 需要在权限路由生成后手动挂载到 Root 布局下。</p>
+ */
+const profileRoute: RouteRecordRaw = {
+  name: 'Profile',
+  path: '/profile',
+  component: () => import('#/views/_core/profile/index.vue'),
+  meta: {
+    hideInMenu: true,
+    icon: 'lucide:user',
+    title: $t('page.auth.profile'),
+  },
+};
+
 /** 基本路由，这些路由是必须存在的 */
 const coreRoutes: RouteRecordRaw[] = [
   /**
@@ -94,4 +112,4 @@ const coreRoutes: RouteRecordRaw[] = [
   },
 ];
 
-export { coreRoutes, fallbackNotFoundRoute };
+export { coreRoutes, fallbackNotFoundRoute, profileRoute };

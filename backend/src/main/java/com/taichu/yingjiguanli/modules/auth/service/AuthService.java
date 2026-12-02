@@ -1,6 +1,8 @@
 package com.taichu.yingjiguanli.modules.auth.service;
 
+import com.taichu.yingjiguanli.modules.auth.dto.ChangePasswordDTO;
 import com.taichu.yingjiguanli.modules.auth.dto.LoginDTO;
+import com.taichu.yingjiguanli.modules.auth.dto.UpdateProfileDTO;
 import com.taichu.yingjiguanli.modules.auth.vo.LoginVO;
 import com.taichu.yingjiguanli.modules.auth.vo.MenuVO;
 import com.taichu.yingjiguanli.modules.auth.vo.RouteVO;
@@ -35,6 +37,21 @@ public interface AuthService {
      * @return 用户信息
      */
     UserInfoVO getCurrentUserInfo();
+
+    /**
+     * 更新当前用户个人资料
+     *
+     * @param dto 个人资料
+     * @return 更新后的用户信息
+     */
+    UserInfoVO updateCurrentUserProfile(UpdateProfileDTO dto);
+
+    /**
+     * 修改当前用户密码
+     *
+     * @param dto 旧密码与新密码
+     */
+    void changeCurrentPassword(ChangePasswordDTO dto);
 
     /**
      * 获取当前用户菜单

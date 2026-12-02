@@ -3,7 +3,9 @@ package com.taichu.yingjiguanli.modules.auth.service.impl;
 import cn.dev33.satoken.stp.StpUtil;
 import com.taichu.yingjiguanli.common.BusinessException;
 import com.taichu.yingjiguanli.common.i18n.I18nService;
+import com.taichu.yingjiguanli.modules.auth.dto.ChangePasswordDTO;
 import com.taichu.yingjiguanli.modules.auth.dto.LoginDTO;
+import com.taichu.yingjiguanli.modules.auth.dto.UpdateProfileDTO;
 import com.taichu.yingjiguanli.modules.auth.service.AuthService;
 import com.taichu.yingjiguanli.modules.auth.vo.LoginVO;
 import com.taichu.yingjiguanli.modules.auth.vo.MenuVO;
@@ -11,6 +13,7 @@ import com.taichu.yingjiguanli.modules.auth.vo.RouteVO;
 import com.taichu.yingjiguanli.modules.auth.vo.UserInfoVO;
 import com.taichu.yingjiguanli.modules.sys.entity.SysDept;
 import com.taichu.yingjiguanli.modules.sys.entity.SysMenu;
+import com.taichu.yingjiguanli.modules.sys.entity.SysRole;
 import com.taichu.yingjiguanli.modules.sys.entity.SysUser;
 import com.taichu.yingjiguanli.modules.sys.repository.SysDeptRepository;
 import com.taichu.yingjiguanli.modules.sys.repository.SysMenuRepository;
@@ -20,6 +23,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -114,8 +119,18 @@ public class AuthServiceImpl implements AuthService {
                     .orElse(null);
         }
 
-        // 查询角色和权限
-        List<String> roles = roleRepository.findRoleCodesByUserId(userId);
+        // 查询启用中的角色和权限
+        List<SysRole> userRoles = roleRepository.findRolesByUserId(userId).stream()
+                .filter(role -> role.getStatus() != null && role.getStatus() == 1)
+                .toList();
+        List<String> roles = userRoles.stream()
+                .map(SysRole::getRoleCode)
+                .toList();
+        List<String> roleNames = userRoles.stream()
+                .map(role -> i18nService.translate(
+                        I18nService.RESOURCE_ROLE, role.getId(),
+                        I18nService.FIELD_ROLE_NAME, role.getRoleName()))
+                .toList();
         List<String> permissions = menuRepository.findPermissionsByUserId(userId);
 
         // 计算用户首页路径 (第一个可访问的菜单页面)
@@ -125,13 +140,67 @@ public class AuthServiceImpl implements AuthService {
                 .userId(user.getId())
                 .username(user.getUsername())
                 .realName(user.getRealName())
+                .phone(user.getPhone())
+                .email(user.getEmail())
                 .avatar(user.getAvatar())
                 .deptId(user.getDeptId())
                 .deptName(deptName)
                 .roles(roles)
+                .roleNames(roleNames)
                 .permissions(permissions)
                 .homePath(homePath)
                 .build();
+    }
+
+    /**
+     * 更新当前用户个人资料
+     */
+    @Override
+    @Transactional
+    public UserInfoVO updateCurrentUserProfile(UpdateProfileDTO dto) {
+        Long userId = StpUtil.getLoginIdAsLong();
+        log.info("更新个人资料, userId={}", userId);
+
+        SysUser user = userRepository.findById(userId)
+                .filter(u -> u.getDelFlag() == 0)
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
+
+        user.setRealName(dto.getRealName().trim());
+        user.setPhone(StringUtils.hasText(dto.getPhone()) ? dto.getPhone().trim() : null);
+        user.setEmail(StringUtils.hasText(dto.getEmail()) ? dto.getEmail().trim() : null);
+        userRepository.save(user);
+
+        log.info("个人资料更新成功, userId={}", userId);
+        return getCurrentUserInfo();
+    }
+
+    /**
+     * 修改当前用户密码
+     */
+    @Override
+    @Transactional
+    public void changeCurrentPassword(ChangePasswordDTO dto) {
+        Long userId = StpUtil.getLoginIdAsLong();
+        log.info("修改密码, userId={}", userId);
+
+        SysUser user = userRepository.findById(userId)
+                .filter(u -> u.getDelFlag() == 0)
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
+
+        // 校验旧密码
+        if (!passwordEncoder.matches(dto.getOldPassword(), user.getPassword())) {
+            throw new BusinessException(400, "error.auth.old-password-incorrect");
+        }
+
+        // 新密码不能与旧密码相同
+        if (passwordEncoder.matches(dto.getNewPassword(), user.getPassword())) {
+            throw new BusinessException(400, "error.auth.password-same-as-old");
+        }
+
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+        userRepository.save(user);
+
+        log.info("密码修改成功, userId={}", userId);
     }
 
     /**
