@@ -2,6 +2,7 @@ package com.taichu.yingjiguanli.modules.sys.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import com.taichu.yingjiguanli.common.ApiResponse;
 import com.taichu.yingjiguanli.common.BusinessException;
 import com.taichu.yingjiguanli.modules.sys.dto.MenuCreateDTO;
@@ -38,8 +39,8 @@ public class SysMenuController {
      * @return 菜单树
      */
     @GetMapping("/tree")
-    @SaCheckPermission("sys:menu:list")
-    @Operation(summary = "查询菜单树")
+    @SaCheckPermission(value = {"sys:menu:list", "sys:role:list", "sys:role:assign"}, mode = SaMode.OR)
+    @Operation(summary = "查询菜单树", description = "菜单树同时作为角色分配菜单权限的公共数据")
     public ApiResponse<List<MenuVO>> tree() {
         return ApiResponse.success(menuService.findTree());
     }
@@ -50,8 +51,8 @@ public class SysMenuController {
      * @return 菜单列表
      */
     @GetMapping("/list")
-    @SaCheckPermission("sys:menu:list")
-    @Operation(summary = "查询所有菜单列表")
+    @SaCheckPermission(value = {"sys:menu:list", "sys:role:list", "sys:role:assign"}, mode = SaMode.OR)
+    @Operation(summary = "查询所有菜单列表", description = "菜单列表同时作为角色分配菜单权限的公共数据")
     public ApiResponse<List<MenuVO>> list() {
         return ApiResponse.success(menuService.findAll());
     }

@@ -2,6 +2,7 @@ package com.taichu.yingjiguanli.modules.sys.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import com.taichu.yingjiguanli.common.ApiResponse;
 import com.taichu.yingjiguanli.common.BusinessException;
 import com.taichu.yingjiguanli.modules.sys.dto.*;
@@ -39,8 +40,8 @@ public class SysRoleController {
      * @return 分页结果
      */
     @GetMapping
-    @SaCheckPermission("sys:role:list")
-    @Operation(summary = "分页查询角色列表")
+    @SaCheckPermission(value = {"sys:role:list", "sys:user:list"}, mode = SaMode.OR)
+    @Operation(summary = "分页查询角色列表", description = "角色列表同时作为用户管理的角色下拉数据")
     public ApiResponse<Page<RoleVO>> list(RoleQueryDTO query) {
         return ApiResponse.success(roleService.findPage(query));
     }
@@ -51,8 +52,8 @@ public class SysRoleController {
      * @return 角色列表
      */
     @GetMapping("/all")
-    @SaCheckPermission("sys:role:list")
-    @Operation(summary = "查询所有角色")
+    @SaCheckPermission(value = {"sys:role:list", "sys:user:list"}, mode = SaMode.OR)
+    @Operation(summary = "查询所有角色", description = "角色列表同时作为用户管理的角色下拉数据")
     public ApiResponse<List<RoleVO>> listAll() {
         return ApiResponse.success(roleService.findAll());
     }

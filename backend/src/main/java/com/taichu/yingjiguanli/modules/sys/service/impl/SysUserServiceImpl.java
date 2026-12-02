@@ -1,7 +1,6 @@
 package com.taichu.yingjiguanli.modules.sys.service.impl;
 
 import com.taichu.yingjiguanli.common.BusinessException;
-import com.taichu.yingjiguanli.common.annotation.DataScope;
 import com.taichu.yingjiguanli.common.datascope.DataScopeHelper;
 import com.taichu.yingjiguanli.common.i18n.I18nService;
 import com.taichu.yingjiguanli.modules.sys.dto.*;
@@ -86,9 +85,8 @@ public class SysUserServiceImpl implements SysUserService {
     public UserVO update(Long id, UserUpdateDTO dto) {
         log.info("更新用户: id={}", id);
 
-        // 查找用户
-        SysUser user = userRepository.findById(id)
-                .filter(u -> u.getDelFlag() == 0)
+        // 查找当前用户有权操作的用户
+        SysUser user = findAccessibleUser(id)
                 .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 更新属性
@@ -129,9 +127,8 @@ public class SysUserServiceImpl implements SysUserService {
     public void delete(Long id) {
         log.info("删除用户: id={}", id);
 
-        // 检查用户是否存在
-        SysUser user = userRepository.findById(id)
-                .filter(u -> u.getDelFlag() == 0)
+        // 检查用户是否存在且在当前用户数据权限范围内
+        SysUser user = findAccessibleUser(id)
                 .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 禁止删除 admin 用户
@@ -147,14 +144,14 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     @Transactional(readOnly = true)
     public Optional<UserVO> findById(Long id) {
-        return userRepository.findById(id)
-                .filter(u -> u.getDelFlag() == 0)
+        // 详情查询与列表查询使用同一套数据权限条件，
+        // 防止用户绕过列表直接按 ID 越权读取部门外/他人数据
+        return findAccessibleUser(id)
                 .map(user -> convertToVO(user, true));  // 详情页需要包含角色数据
     }
 
     @Override
     @Transactional(readOnly = true)
-    @DataScope(deptAlias = "", userAlias = "")
     public Page<UserVO> findPage(UserQueryDTO query) {
         log.info("分页查询用户: {}", query);
 
@@ -218,10 +215,9 @@ public class SysUserServiceImpl implements SysUserService {
     public void resetPassword(Long id, ResetPasswordDTO dto) {
         log.info("重置用户密码: id={}", id);
 
-        // 检查用户是否存在
-        if (!userRepository.existsById(id)) {
-            throw new BusinessException(404, "error.user.not-found");
-        }
+        // 检查用户是否存在且在当前用户数据权限范围内
+        findAccessibleUser(id)
+                .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 加密新密码
         String encodedPassword = passwordEncoder.encode(dto.getNewPassword());
@@ -236,9 +232,8 @@ public class SysUserServiceImpl implements SysUserService {
     public void updateStatus(Long id, UserStatusDTO dto) {
         log.info("更新用户状态: id={}, status={}", id, dto.getStatus());
 
-        // 检查用户是否存在
-        SysUser user = userRepository.findById(id)
-                .filter(u -> u.getDelFlag() == 0)
+        // 检查用户是否存在且在当前用户数据权限范围内
+        SysUser user = findAccessibleUser(id)
                 .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 禁止禁用 admin 用户
@@ -256,9 +251,8 @@ public class SysUserServiceImpl implements SysUserService {
     public void assignRoles(Long id, UserRoleDTO dto) {
         log.info("分配用户角色: id={}, roleIds={}", id, dto.getRoleIds());
 
-        // 查找用户
-        SysUser user = userRepository.findById(id)
-                .filter(u -> u.getDelFlag() == 0)
+        // 查找当前用户有权操作的用户
+        SysUser user = findAccessibleUser(id)
                 .orElseThrow(() -> new BusinessException(404, "error.user.not-found"));
 
         // 获取角色
@@ -273,6 +267,34 @@ public class SysUserServiceImpl implements SysUserService {
         user.setRoles(roles);
         userRepository.save(user);
         log.info("用户角色分配成功: id={}", id);
+    }
+
+    /**
+     * 查找当前用户有权访问的用户
+     *
+     * <p>按 ID 查询时统一附加数据权限条件，与列表查询共用同一套规则
+     * (全部数据 / 本部门 / 本部门及下级 / 仅本人 / 自定义部门)。
+     * 查不到即代表用户不存在或无权限，调用方按 404 处理，避免泄露数据是否存在。</p>
+     *
+     * @param id 目标用户ID
+     * @return 有权限访问的用户
+     */
+    private Optional<SysUser> findAccessibleUser(Long id) {
+        Specification<SysUser> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("id"), id));
+            predicates.add(cb.equal(root.get("delFlag"), 0));
+
+            Predicate dataScopePredicate = dataScopeHelper.buildDataScopePredicate(
+                    root, cb, "deptId", "id");
+            if (dataScopePredicate != null) {
+                predicates.add(dataScopePredicate);
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        return userRepository.findOne(spec);
     }
 
     @Override

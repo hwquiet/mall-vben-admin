@@ -42,7 +42,7 @@ pnpm typecheck                   # TypeScript 类型检查
 │       │   ├── BusinessException.java # 业务异常
 │       │   └── datascope/             # 数据权限核心
 │       │       ├── DataScopeHelper.java    # 权限过滤逻辑
-│       │       └── DataScopeAspect.java    # AOP 拦截器
+│       │       └── DataScopeType.java      # 数据权限类型枚举
 │       ├── config/                    # 配置类
 │       │   ├── SaTokenConfig.java     # Sa-Token 拦截器
 │       │   └── FlywayConfig.java      # 数据库迁移

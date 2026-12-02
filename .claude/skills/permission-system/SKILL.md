@@ -279,7 +279,10 @@ public class EmergencyEventController {
 
 ## 七、数据权限使用
 
-### 7.1 Service 层添加数据权限注解
+### 7.1 Service 层添加数据权限过滤
+
+> 数据权限统一通过 `DataScopeHelper.buildDataScopePredicate()` 注入 JPA Specification，
+> 不再使用 `@DataScope` 注解（历史上基于 AOP 拼接 SQL 的实现已移除，避免两套机制并存）。
 
 ```java
 @Service
@@ -290,7 +293,6 @@ public class EmergencyEventServiceImpl implements EmergencyEventService {
     private final DataScopeHelper dataScopeHelper;
 
     @Override
-    @DataScope(deptAlias = "", userAlias = "")
     public Page<EventVO> findPage(EventQueryDTO query) {
         Specification<EmergencyEvent> spec = (root, criteriaQuery, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -311,6 +313,9 @@ public class EmergencyEventServiceImpl implements EmergencyEventService {
     }
 }
 ```
+
+> 详情接口同样必须加数据权限条件：按 ID 查询时把 `id = :id` 与 `buildDataScopePredicate()`
+> 放进同一个 Specification，查不到即视为无权限（返回 404），避免绕过列表越权读取。
 
 ## 八、常用图标参考
 
