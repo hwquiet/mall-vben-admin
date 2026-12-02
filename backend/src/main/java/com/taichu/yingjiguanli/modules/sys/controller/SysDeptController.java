@@ -2,6 +2,7 @@ package com.taichu.yingjiguanli.modules.sys.controller;
 
 import cn.dev33.satoken.annotation.SaCheckLogin;
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import com.taichu.yingjiguanli.common.ApiResponse;
 import com.taichu.yingjiguanli.common.BusinessException;
 import com.taichu.yingjiguanli.modules.sys.dto.DeptCreateDTO;
@@ -38,8 +39,8 @@ public class SysDeptController {
      * @return 部门树
      */
     @GetMapping("/tree")
-    @SaCheckPermission("sys:dept:list")
-    @Operation(summary = "查询部门树")
+    @SaCheckPermission(value = {"sys:dept:list", "sys:user:list", "sys:role:list"}, mode = SaMode.OR)
+    @Operation(summary = "查询部门树", description = "部门树属于用户/角色管理的公共下拉数据")
     public ApiResponse<List<DeptVO>> tree() {
         return ApiResponse.success(deptService.findTree());
     }
@@ -50,8 +51,8 @@ public class SysDeptController {
      * @return 部门列表
      */
     @GetMapping("/list")
-    @SaCheckPermission("sys:dept:list")
-    @Operation(summary = "查询所有部门列表")
+    @SaCheckPermission(value = {"sys:dept:list", "sys:user:list", "sys:role:list"}, mode = SaMode.OR)
+    @Operation(summary = "查询所有部门列表", description = "部门列表属于用户/角色管理的公共下拉数据")
     public ApiResponse<List<DeptVO>> list() {
         return ApiResponse.success(deptService.findAll());
     }
