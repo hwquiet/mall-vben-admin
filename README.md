@@ -75,7 +75,8 @@ mvn spring-boot:run
 ```bash
 cd frontend
 pnpm install
-pnpm dev:antd
+pnpm run dev:antd
+pnpm run build:antd
 ```
 
 ### 5. 访问系统
