@@ -5,6 +5,6 @@
 
 UPDATE sys_user
 SET username = 'admin',
-    password = '$2a$10$MWlF3wKsTHJ1HARJo7AgpeIxFqi2615/.mt2kG/jShl23y3Yq.H0i',
+    password = '$2a$10$22maFysStaKsSqNQfuFQl.EFlcW6wXYdletLD56TCv56.yazQuAoe',
     real_name = 'admin'
 WHERE id = 1;
